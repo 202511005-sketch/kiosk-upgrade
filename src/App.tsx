@@ -374,6 +374,7 @@ export default function App() {
     }
 
     voiceApiRef.current?.speak(selectedOptionItem.name + '를 장바구니에 담았어요.');
+    setVoiceOptionCommand(null);
     setSelectedOptionItem(null);
   };
 
@@ -1877,7 +1878,7 @@ export default function App() {
       <OptionsModal
         isOpen={selectedOptionItem !== null}
         menuItem={selectedOptionItem}
-        onClose={() => setSelectedOptionItem(null)}
+        onClose={() => { setVoiceOptionCommand(null); setSelectedOptionItem(null); }}
         onConfirm={handleConfirmOptions}
         isTutorial={gameMode === 'TUTORIAL'}
         voiceEnabled={voiceOptionCommand !== null}
