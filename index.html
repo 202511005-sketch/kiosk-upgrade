@@ -1,39 +1,288 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f6f8"><title>모두의 키오스크</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0">
+<meta name="description" content="누구나 쉽고 편하게 이용할 수 있는 다국어 음성 안내 카페 키오스크 체험">
+<title>모먼트 카페 | 셀프 주문</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#202533;background:#f5f6f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1050px;margin:auto;padding:20px}.top,.hero,.bar,.voice,.cartrow,.sum{display:flex;justify-content:space-between;align-items:center;gap:12px}.top{margin-bottom:16px}.top h1{font-size:22px;margin:0}.top p,.muted{color:#70798a;font-size:13px;margin:4px 0}button,select{font:inherit;padding:11px 14px;border:1px solid #e1e5ee;border-radius:12px;background:white;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #ffbf47}.hero{background:linear-gradient(115deg,#263f9e,#4168e7);color:white;padding:22px;border-radius:20px;margin-bottom:16px}.hero h2{margin:0 0 6px}.hero p{margin:0;color:#e2e9ff}.bar{margin:14px 0}.tabs,.cats{display:flex;gap:8px;flex-wrap:wrap}.active,.primary{background:#3157d5;color:white;border-color:#3157d5}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}.panel{background:white;border:1px solid #e7eaf0;border-radius:18px;padding:18px}.panel h2{margin:0 0 6px}.tip{background:#f1f4ff;color:#34436f;padding:12px;border-radius:12px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.product{border:1px solid #e7eaf0;border-radius:14px;padding:13px;display:flex;flex-direction:column;min-height:150px}.emoji{font-size:30px}.product h3{font-size:16px;margin:7px 0 2px}.product p{font-size:12px;color:#70798a;margin:0 0 10px}.product button{margin-top:auto;background:#edf1ff;color:#3157d5;border:0}.cart{position:sticky;top:12px}.cartrow{padding:10px 0;border-bottom:1px solid #eee}.qty{display:flex;align-items:center;gap:6px}.qty button{padding:5px 9px}.sum{font-weight:900;font-size:18px;border-top:1px solid #eee;padding-top:14px;margin-top:12px}.checkout{width:100%;margin-top:12px}.voice{background:#202b45;color:white;padding:14px;border-radius:15px;margin-top:16px}.voice p{color:#c5cde0;font-size:12px;margin:4px 0}.voice button{background:#6e8cff;color:white;border:0}.status{font-size:13px;color:#667085;min-height:22px;margin-top:8px}.modal{display:none;position:fixed;inset:0;background:#101828aa;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal>div{background:white;border-radius:20px;padding:26px;text-align:center;max-width:360px;width:100%}@media(max-width:720px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.cart{position:static}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}.hero,.voice{align-items:flex-start;flex-direction:column}}
-</style></head>
-<body><main class="wrap">
-<header class="top"><div><h1 id="brand">모두의 키오스크</h1><p id="subtitle">천천히, 쉽게 연습하는 무인 주문 체험</p></div><div><select id="lang" aria-label="언어 선택"><option value="ko-KR">한국어</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="zh-CN">中文</option></select> <button id="reset">처음부터</button></div></header>
-<section class="hero"><div><h2 id="welcome">어서 오세요! 편하게 주문해 보세요.</h2><p id="desc">화면을 누르거나 말로 주문할 수 있어요.</p></div><b>음성 안내 · 다국어 지원</b></section>
-<div class="bar"><b id="mode">이용 모드</b><div class="tabs"><button id="guided" class="active">쉬운 안내</button><button id="free">자유 연습</button></div></div>
-<div class="layout"><section class="panel"><h2 id="menu">메뉴 선택</h2><p class="muted" id="menuSub">원하는 메뉴를 장바구니에 담아 봐.</p><div class="tip" id="tip">안내: 메뉴를 고르고 담기 버튼을 눌러줘.</div><div class="cats" id="cats"></div><div class="grid" id="products"></div><div class="voice"><div><b id="voiceTitle">말로 주문하기</b><p id="voiceHelp">예: 아메리카노 두 잔 추가해 줘</p></div><div><button id="repeat">안내 다시 듣기</button> <button id="mic">🎙️ 말하기</button></div></div><div class="status" id="status" aria-live="polite"></div></section>
-<aside class="panel cart"><h2 id="cartTitle">장바구니 <span id="count">0</span></h2><div id="cartItems" class="muted">아직 담긴 메뉴가 없어.</div><div class="sum"><span id="totalLabel">합계</span><span id="total">0원</span></div><button id="checkout" class="primary checkout" disabled>주문 확인</button></aside></div>
-</main><div class="modal" id="modal"><div><h2 id="done">주문이 완료됐어!</h2><p id="doneSub">주문 연습을 마쳤어. 수고했어.</p><button id="again" class="primary">다시 연습하기</button></div></div>
+:root{--paper:#f7f5f0;--surface:#fff;--ink:#252a29;--muted:#777d78;--line:#e9e6df;--green:#214c3c;--green2:#2d624e;--accent:#d97845;--soft:#edf2ed;--shadow:0 12px 35px rgba(38,43,37,.07);--scale:1}
+*{box-sizing:border-box}
+html{font-size:calc(16px * var(--scale));scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.025em}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:4px solid #e6a15e;outline-offset:3px}
+.app{max-width:1600px;margin:0 auto;min-height:100vh;padding:0 34px 32px}
+.topbar{height:92px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:22px}
+.brand{display:flex;align-items:center;gap:13px;min-width:220px}
+.brand-mark{width:46px;height:46px;background:var(--green);color:#fff;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 15px #214c3c28}
+.brand-copy{line-height:1.1}.brand-copy strong{display:block;font-family:Georgia,serif;font-size:23px;letter-spacing:-.04em}.brand-copy span{font-size:10px;letter-spacing:.19em;color:var(--muted);font-weight:800;display:block;margin-top:6px}
+.top-center{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}
+.open-dot{width:8px;height:8px;border-radius:50%;background:#4c9a67;box-shadow:0 0 0 4px #4c9a671c}
+.tools{display:flex;align-items:center;gap:9px}
+.tool-btn,.lang-select{height:46px;padding:0 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-weight:700;font-size:13px}
+.tool-btn:hover,.lang-select:hover{border-color:#aebbb1}
+.lang-select{min-width:130px}
+.hero{margin:28px 0 32px;min-height:204px;border-radius:25px;overflow:hidden;position:relative;background:var(--green);color:white;display:flex;align-items:center;padding:34px 42px;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;right:6%;top:-150px;width:490px;height:490px;border:1px solid #ffffff27;border-radius:50%;box-shadow:0 0 0 35px #ffffff0c,0 0 0 75px #ffffff09}
+.hero-copy{position:relative;z-index:1;max-width:690px}
+.eyebrow{font-size:11px;letter-spacing:.2em;font-weight:800;color:#d4dfd6;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.17;letter-spacing:-.055em;margin:0 0 11px;font-weight:850}
+.hero p{font-size:15px;color:#dbe5dd;margin:0;line-height:1.6}
+.hero-side{position:absolute;right:9%;bottom:0;font-size:125px;line-height:1;opacity:.22;transform:rotate(-12deg);z-index:0}
+.hero-tag{position:absolute;right:36px;top:30px;border:1px solid #ffffff4a;border-radius:99px;padding:9px 14px;font-size:11px;letter-spacing:.12em;font-weight:800;color:#e5ece6}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.menu-area{min-width:0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:21px}
+.section-kicker{font-size:11px;color:var(--accent);font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:7px}
+.section-head h2{margin:0;font-size:29px;letter-spacing:-.05em}
+.section-head p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.result-count{font-size:12px;color:var(--muted);white-space:nowrap;padding-bottom:5px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 15px;scrollbar-width:thin}
+.category{border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 20px;min-height:50px;font-size:14px;font-weight:800;white-space:nowrap;transition:.18s}
+.category:hover{transform:translateY(-1px);border-color:#b8c7bc}
+.category.active{background:var(--green);border-color:var(--green);color:white;box-shadow:0 7px 16px #214c3c25}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.product{overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:19px;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;min-width:0}
+.product:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.product-photo{height:174px;position:relative;background:#e9e5dc;overflow:hidden}
+.product-photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.product:hover .product-photo img{transform:scale(1.045)}
+.product-photo .photo-mark{position:absolute;left:12px;top:12px;background:#ffffffdf;color:#35473a;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:900;letter-spacing:.07em;backdrop-filter:blur(8px)}
+.product-info{padding:17px 17px 16px;display:flex;flex-direction:column;flex:1}
+.product-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.product h3{font-size:17px;letter-spacing:-.04em;margin:0;font-weight:850;line-height:1.35}
+.product-desc{font-size:12px;color:var(--muted);margin:7px 0 15px;line-height:1.45;min-height:18px}
+.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price{font-size:17px;font-weight:900;letter-spacing:-.04em}
+.add-btn{width:45px;height:43px;border:0;border-radius:13px;background:var(--soft);color:var(--green);font-size:24px;font-weight:500;display:grid;place-items:center;transition:.16s}
+.add-btn:hover{background:var(--green);color:white}
+.add-btn:active{transform:scale(.94)}
+.order-panel{background:var(--surface);border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow);position:sticky;top:18px;overflow:hidden}
+.order-head{padding:24px 24px 19px;border-bottom:1px solid var(--line)}
+.order-head-top{display:flex;justify-content:space-between;align-items:center}
+.order-head h2{font-size:22px;letter-spacing:-.045em;margin:0}
+.order-number{font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:900}
+.order-hint{font-size:12px;color:var(--muted);margin:7px 0 0}
+.order-body{padding:5px 24px 12px;min-height:150px;max-height:380px;overflow-y:auto}
+.empty-state{text-align:center;padding:40px 10px 35px;color:var(--muted)}
+.empty-icon{width:62px;height:62px;border-radius:20px;background:#f1f0eb;display:grid;place-items:center;margin:0 auto 14px;font-size:28px}
+.empty-state strong{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}
+.empty-state span{font-size:12px}
+.cart-item{display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid #f0eee9}
+.cart-item:last-child{border-bottom:0}
+.cart-item-name{font-size:14px;font-weight:850;margin-bottom:5px}
+.cart-item-price{font-size:12px;color:var(--muted)}
+.quantity{display:flex;align-items:center;gap:9px}
+.quantity button{width:31px;height:31px;border:1px solid var(--line);background:white;border-radius:10px;font-size:18px;font-weight:600}
+.quantity button:hover{background:var(--soft);border-color:#b6c7ba}
+.quantity span{font-size:13px;font-weight:900;min-width:12px;text-align:center}
+.order-foot{background:#fbfaf7;padding:19px 24px 23px;border-top:1px solid var(--line)}
+.total-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.total-line span{font-size:13px;color:var(--muted);font-weight:700}
+.total-line strong{font-size:25px;letter-spacing:-.05em;color:var(--green)}
+.checkout-btn{height:60px;width:100%;border:0;border-radius:15px;background:var(--accent);color:white;font-size:17px;font-weight:900;letter-spacing:-.02em;box-shadow:0 8px 16px #d9784530;transition:.18s}
+.checkout-btn:hover:not(:disabled){background:#c96836;transform:translateY(-1px)}
+.checkout-btn:disabled{background:#d7d4cd;color:#fff;box-shadow:none;cursor:not-allowed}
+.clear-btn{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:9px 0 0;width:100%}
+.clear-btn:hover{color:var(--accent)}
+.assist-bar{margin:27px 0 0;background:#eaece5;border:1px solid #e0e4db;border-radius:19px;padding:18px 21px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.assist-copy{display:flex;align-items:center;gap:13px;min-width:0}
+.assist-icon{width:43px;height:43px;flex:0 0 43px;background:var(--green);border-radius:14px;color:white;display:grid;place-items:center;font-size:20px}
+.assist-copy strong{display:block;font-size:14px;margin-bottom:4px}
+.assist-copy span{font-size:12px;color:#667168;display:block}
+.assist-actions{display:flex;gap:8px;flex-shrink:0}
+.assist-actions button{border:1px solid #cdd5ca;background:#fff;border-radius:12px;padding:12px 15px;font-size:12px;font-weight:850}
+.assist-actions .voice-btn{background:var(--green);border-color:var(--green);color:#fff;min-width:112px}
+.assist-actions button:disabled{opacity:.65}
+.live-status{min-height:24px;font-size:12px;color:var(--green);font-weight:750;padding:8px 4px}
+.footer{display:flex;justify-content:space-between;gap:15px;padding:18px 2px 0;color:#999d96;font-size:10px;letter-spacing:.03em}
+.modal-backdrop{position:fixed;inset:0;background:#16211dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:20;backdrop-filter:blur(5px)}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,540px);background:var(--surface);border-radius:25px;box-shadow:0 25px 80px #101b1640;overflow:hidden;max-height:92vh;overflow-y:auto}
+.modal-head{padding:26px 30px 21px;border-bottom:1px solid var(--line)}
+.modal-kicker{color:var(--accent);font-size:10px;font-weight:900;letter-spacing:.18em}
+.modal-head h2{margin:7px 0 5px;font-size:25px;letter-spacing:-.05em}
+.modal-head p{margin:0;font-size:13px;color:var(--muted)}
+.modal-content{padding:23px 30px 27px}
+.payment-label{font-size:12px;font-weight:900;margin:0 0 11px}
+.payment-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.payment-option{border:1px solid var(--line);border-radius:15px;padding:17px 13px;background:white;text-align:left;min-height:84px}
+.payment-option.selected{border:2px solid var(--green);background:#f0f5f0;padding:16px 12px}
+.payment-option b{display:block;font-size:15px;margin-bottom:5px}
+.payment-option span{font-size:11px;color:var(--muted)}
+.demo-note{margin:15px 0 19px;padding:12px 14px;background:#f7f4eb;border-radius:12px;color:#75694f;font-size:11px;line-height:1.55}
+.modal-total{display:flex;justify-content:space-between;align-items:center;padding:13px 0 18px;border-top:1px solid var(--line)}
+.modal-total span{font-size:13px;color:var(--muted);font-weight:700}
+.modal-total strong{font-size:22px;color:var(--green)}
+.modal-actions{display:flex;gap:9px}
+.modal-actions button{height:54px;border-radius:13px;font-weight:850;border:1px solid var(--line);flex:1;background:white}
+.modal-actions .confirm-pay{background:var(--green);color:white;border-color:var(--green)}
+.complete-content{text-align:center;padding:37px 30px 30px}
+.complete-icon{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;background:#e9f2e9;color:var(--green);display:grid;place-items:center;font-size:37px}
+.complete-content h2{font-size:27px;margin:0 0 8px}
+.complete-content p{margin:0;color:var(--muted);font-size:13px}
+.ticket{margin:23px auto 22px;max-width:300px;padding:18px;border:1px dashed #c7cfc6;border-radius:15px;background:#fafbf8}
+.ticket span{font-size:10px;color:var(--muted);letter-spacing:.17em;font-weight:900}
+.ticket strong{display:block;font-size:34px;color:var(--green);margin-top:6px;letter-spacing:.05em}
+.complete-content button{width:100%;height:54px;border:0;border-radius:13px;background:var(--green);color:white;font-size:15px;font-weight:900}
+.high-contrast{--paper:#fff;--surface:#fff;--ink:#000;--muted:#343434;--line:#777;--green:#003d26;--green2:#003d26;--accent:#a83b00;--soft:#e2eee5}
+.large-text{--scale:1.12}
+@media(max-width:1150px){.content{grid-template-columns:minmax(0,1fr) 340px;gap:20px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product-photo{height:190px}}
+@media(max-width:800px){.app{padding:0 18px 24px}.topbar{height:auto;min-height:78px;flex-wrap:wrap;padding:15px 0;gap:12px}.top-center{display:none}.tools{margin-left:auto}.hero{margin:20px 0 24px;padding:27px 25px;min-height:180px}.hero-tag{right:19px;top:17px}.hero-side{right:3%;font-size:100px}.content{grid-template-columns:1fr}.order-panel{position:static;order:2}.menu-area{order:1}.order-body{max-height:none}.assist-bar{align-items:flex-start;flex-direction:column}.assist-actions{width:100%}.assist-actions button{flex:1}.footer{flex-direction:column}}
+@media(max-width:520px){.app{padding:0 12px 18px}.brand{min-width:0}.brand-mark{width:39px;height:39px;border-radius:12px}.brand-copy strong{font-size:20px}.brand-copy span{font-size:8px}.tools{gap:6px}.tool-btn,.lang-select{height:40px;padding:0 9px;font-size:11px;min-width:0}.hero{border-radius:19px;padding:24px 21px;min-height:174px}.hero h1{font-size:29px;max-width:275px}.hero p{font-size:12px;max-width:270px}.hero-tag{display:none}.hero-side{font-size:75px;right:0}.section-head h2{font-size:25px}.section-head p{font-size:11px}.result-count{font-size:10px}.category{padding:11px 15px;min-height:46px;font-size:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product{border-radius:15px}.product-photo{height:130px}.product-info{padding:12px}.product h3{font-size:14px}.product-desc{font-size:10px;margin:5px 0 11px;min-height:28px}.price{font-size:14px}.add-btn{width:39px;height:38px}.order-head{padding:20px}.order-body{padding:5px 20px 12px}.order-foot{padding:17px 20px 20px}.assist-bar{padding:15px}.assist-copy span{font-size:10px}.assist-actions button{padding:11px 8px;font-size:11px}.modal-head,.modal-content{padding-left:20px;padding-right:20px}.payment-option{padding:13px 10px}.payment-option.selected{padding:12px 9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">M</div><div class="brand-copy"><strong>MOMENT</strong><span>COFFEE & EVERYDAY</span></div></div>
+  <div class="top-center"><i class="open-dot"></i><span id="openText">지금 주문할 수 있어요</span><span>·</span><span id="pickupText">매장 식사 / 포장</span></div>
+  <div class="tools">
+    <button class="tool-btn" id="contrastBtn" type="button" aria-pressed="false">고대비</button>
+    <button class="tool-btn" id="textBtn" type="button" aria-pressed="false">글자 크게</button>
+    <select class="lang-select" id="lang" aria-label="언어 선택"><option value="ko-KR">🇰🇷 한국어</option><option value="en-US">🇺🇸 English</option><option value="ja-JP">🇯🇵 日本語</option><option value="zh-CN">🇨🇳 中文</option></select>
+  </div>
+</header>
+<section class="hero">
+  <div class="hero-copy"><div class="eyebrow" id="heroEyebrow">A LITTLE MOMENT FOR YOU</div><h1 id="welcome">오늘의 여유를 주문하세요.</h1><p id="welcomeSub">천천히 둘러보고, 마음에 드는 메뉴를 골라보세요.</p></div>
+  <div class="hero-tag" id="heroTag">FRESHLY MADE · EVERY DAY</div><div class="hero-side" aria-hidden="true">☕</div>
+</section>
+<main class="content">
+<section class="menu-area" aria-label="메뉴">
+  <div class="section-head"><div><div class="section-kicker" id="menuKicker">MADE FOR YOUR DAY</div><h2 id="menuTitle">무엇을 드릴까요?</h2><p id="menuSub">신선하게 준비한 모먼트의 메뉴를 만나보세요.</p></div><div class="result-count" id="resultCount">전체 메뉴 6개</div></div>
+  <nav class="categories" id="categories" aria-label="메뉴 분류"></nav>
+  <div class="products" id="products"></div>
+  <section class="assist-bar" aria-label="음성 안내">
+    <div class="assist-copy"><div class="assist-icon" aria-hidden="true">♫</div><div><strong id="assistTitle">말로 주문하거나 안내를 들어보세요</strong><span id="assistSub">음성 안내를 다시 듣거나, 메뉴 이름을 말해서 담을 수 있어요.</span></div></div>
+    <div class="assist-actions"><button id="repeatBtn" type="button">안내 듣기</button><button class="voice-btn" id="voiceBtn" type="button">🎙 말로 주문</button></div>
+  </section>
+  <div class="live-status" id="liveStatus" role="status" aria-live="polite"></div>
+</section>
+<aside class="order-panel" aria-label="주문 내역">
+  <div class="order-head"><div class="order-head-top"><h2 id="orderTitle">내 주문</h2><span class="order-number">ORDER LIST</span></div><p class="order-hint" id="orderHint">선택한 메뉴를 확인해 주세요.</p></div>
+  <div class="order-body" id="cartItems"><div class="empty-state"><div class="empty-icon">🧾</div><strong id="emptyTitle">아직 담긴 메뉴가 없어요</strong><span id="emptySub">왼쪽 메뉴에서 원하는 상품을 골라주세요.</span></div></div>
+  <div class="order-foot"><div class="total-line"><span id="totalLabel">총 주문 금액</span><strong id="total">0원</strong></div><button class="checkout-btn" id="checkoutBtn" type="button" disabled>주문하기 <span aria-hidden="true">→</span></button><button class="clear-btn" id="clearBtn" type="button">주문 내역 비우기</button></div>
+</aside>
+</main>
+<footer class="footer"><span id="footerLeft">MOMENT COFFEE · TOUCH ORDER EXPERIENCE</span><span id="footerRight">접근성 기능 · 다국어 · 음성 안내</span></footer>
+</div>
+<div class="modal-backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutHeading">
+<div class="modal">
+  <div class="modal-head"><div class="modal-kicker" id="payKicker">ONE MORE STEP</div><h2 id="checkoutHeading">주문을 확인해 주세요</h2><p id="paySub">결제 방법을 선택하면 주문이 완료돼요.</p></div>
+  <div class="modal-content">
+    <p class="payment-label" id="paymentLabel">결제 방법 선택</p>
+    <div class="payment-options"><button class="payment-option selected" data-pay="card" type="button"><b id="cardTitle">💳 카드 결제</b><span id="cardSub">신용카드 · 체크카드</span></button><button class="payment-option" data-pay="simple" type="button"><b id="simpleTitle">📱 간편 결제</b><span id="simpleSub">모바일 결제 체험</span></button></div>
+    <div class="demo-note" id="demoNote">체험용 키오스크입니다. 실제 카드 승인이나 금액 결제는 발생하지 않습니다.</div>
+    <div class="modal-total"><span id="payTotalLabel">결제 예정 금액</span><strong id="payTotal">0원</strong></div>
+    <div class="modal-actions"><button id="cancelPay" type="button">뒤로</button><button class="confirm-pay" id="confirmPay" type="button">결제 진행</button></div>
+  </div>
+</div>
+</div>
+<div class="modal-backdrop" id="completeModal" role="dialog" aria-modal="true" aria-labelledby="completeHeading">
+<div class="modal"><div class="complete-content"><div class="complete-icon">✓</div><div class="modal-kicker" id="completeKicker">THANK YOU</div><h2 id="completeHeading">주문이 완료됐어요!</h2><p id="completeSub">주문이 정상적으로 접수되었어요.</p><div class="ticket"><span id="ticketLabel">YOUR ORDER NUMBER</span><strong id="orderCode">A-0001</strong></div><button id="newOrder" type="button">새 주문 시작하기</button></div></div>
+</div>
 <script>
-(()=>{'use strict';
+(function(){
+'use strict';
 const $=id=>document.getElementById(id);
-const T={
-'ko-KR':{brand:'모두의 키오스크',sub:'천천히, 쉽게 연습하는 무인 주문 체험',welcome:'어서 오세요! 편하게 주문해 보세요.',desc:'화면을 누르거나 말로 주문할 수 있어요.',mode:'이용 모드',guided:'쉬운 안내',free:'자유 연습',menu:'메뉴 선택',menuSub:'원하는 메뉴를 장바구니에 담아 봐.',tip:'안내: 메뉴를 고르고 담기 버튼을 눌러줘.',voice:'말로 주문하기',help:'예: 아메리카노 두 잔 추가해 줘',repeat:'안내 다시 듣기',mic:'🎙️ 말하기',stop:'⏹ 듣기 중지',cart:'장바구니',empty:'아직 담긴 메뉴가 없어.',total:'합계',checkout:'주문 확인',done:'주문이 완료됐어!',doneSub:'주문 연습을 마쳤어. 수고했어.',again:'다시 연습하기',reset:'처음부터',add:'담기',added:'장바구니에 추가했어.',listening:'말씀해 주세요.',unsupported:'음성 인식은 Chrome 브라우저에서 이용해 줘.',nomatch:'메뉴를 인식하지 못했어. 다시 말해 줘.',cats:['전체','커피','음료','디저트'],names:['아메리카노','카페라테','바닐라 라테','레몬에이드','딸기 스무디','초코 케이크'],desc2:['깊고 진한 커피','부드러운 우유 커피','달콤한 바닐라 향','상큼한 레몬 음료','시원한 과일 음료','진한 초콜릿 디저트'],currency:'원'},
-'en-US':{brand:'Accessible Kiosk',sub:'A simple self-ordering practice',welcome:'Welcome! Take your time.',desc:'Tap the screen or speak to order.',mode:'Mode',guided:'Guided',free:'Free practice',menu:'Menu',menuSub:'Add an item to your cart.',tip:'Tip: Choose a menu item, then tap Add.',voice:'Order by voice',help:'Try: two americanos',repeat:'Repeat guidance',mic:'🎙️ Speak',stop:'⏹ Stop',cart:'Your cart',empty:'Your cart is empty.',total:'Total',checkout:'Review order',done:'Order complete!',doneSub:'You finished the practice order.',again:'Practice again',reset:'Start over',add:'Add',added:'Added to your cart.',listening:'Please speak.',unsupported:'Speech recognition is not supported. Try Chrome.',nomatch:'Menu item not recognized.',cats:['All','Coffee','Drinks','Dessert'],names:['Americano','Cafe latte','Vanilla latte','Lemonade','Strawberry smoothie','Chocolate cake'],desc2:['Rich coffee','Coffee with milk','Sweet vanilla flavor','Fresh lemon drink','Chilled fruit drink','Chocolate dessert'],currency:'KRW'},
-'ja-JP':{brand:'みんなのキオスク',sub:'ゆっくり練習できる注文体験',welcome:'いらっしゃいませ。ごゆっくりどうぞ。',desc:'画面を押すか、声で注文できます。',mode:'モード',guided:'かんたん案内',free:'自由練習',menu:'メニュー',menuSub:'商品をカートに追加してください。',tip:'案内：メニューを選んで追加を押します。',voice:'声で注文',help:'例：アメリカーノを二つ',repeat:'案内をもう一度',mic:'🎙️ 話す',stop:'⏹ 停止',cart:'カート',empty:'カートは空です。',total:'合計',checkout:'注文を確認',done:'注文完了！',doneSub:'練習お疲れさまでした。',again:'もう一度練習',reset:'最初から',add:'追加',added:'カートに追加しました。',listening:'話してください。',unsupported:'音声認識にはChromeをお試しください。',nomatch:'メニューを認識できませんでした。',cats:['すべて','コーヒー','ドリンク','デザート'],names:['アメリカーノ','カフェラテ','バニララテ','レモネード','いちごスムージー','チョコケーキ'],desc2:['深い味わいのコーヒー','ミルク入りコーヒー','甘いバニラ風味','さわやかなレモン','冷たいフルーツドリンク','チョコレートデザート'],currency:'₩'},
-'zh-CN':{brand:'友好自助点餐机',sub:'轻松练习自助点餐',welcome:'欢迎光临，请慢慢选择。',desc:'点击屏幕或使用语音点餐。',mode:'模式',guided:'简单引导',free:'自由练习',menu:'菜单',menuSub:'点击添加，将商品放入购物车。',tip:'提示：选择商品后点击添加。',voice:'语音点餐',help:'例如：两杯美式咖啡',repeat:'重复提示',mic:'🎙️ 说话',stop:'⏹ 停止',cart:'购物车',empty:'购物车是空的。',total:'总计',checkout:'确认订单',done:'订单完成！',doneSub:'点餐练习结束，做得很好。',again:'再次练习',reset:'重新开始',add:'添加',added:'已加入购物车。',listening:'请说话。',unsupported:'语音识别暂不可用，请尝试 Chrome。',nomatch:'没有识别到菜单，请再说一次。',cats:['全部','咖啡','饮料','甜点'],names:['美式咖啡','拿铁','香草拿铁','柠檬汽水','草莓冰沙','巧克力蛋糕'],desc2:['浓郁咖啡','牛奶咖啡','香甜香草味','清爽柠檬饮品','冰爽水果饮品','巧克力甜点'],currency:'₩'}
+const translations={
+'ko-KR':{open:'지금 주문할 수 있어요',pickup:'매장 식사 / 포장',eyebrow:'A LITTLE MOMENT FOR YOU',welcome:'오늘의 여유를 주문하세요.',welcomeSub:'천천히 둘러보고, 마음에 드는 메뉴를 골라보세요.',heroTag:'FRESHLY MADE · EVERY DAY',kicker:'MADE FOR YOUR DAY',menuTitle:'무엇을 드릴까요?',menuSub:'신선하게 준비한 모먼트의 메뉴를 만나보세요.',all:'전체',coffee:'커피',drink:'음료',dessert:'디저트',count:'전체 메뉴',order:'내 주문',orderHint:'선택한 메뉴를 확인해 주세요.',emptyTitle:'아직 담긴 메뉴가 없어요',emptySub:'왼쪽 메뉴에서 원하는 상품을 골라주세요.',total:'총 주문 금액',checkout:'주문하기',clear:'주문 내역 비우기',assistTitle:'말로 주문하거나 안내를 들어보세요',assistSub:'음성 안내를 다시 듣거나, 메뉴 이름을 말해서 담을 수 있어요.',repeat:'안내 듣기',voice:'🎙 말로 주문',listening:'말씀해 주세요. 메뉴 이름을 말하면 장바구니에 담아드려요.',stop:'듣기 중지',notSupported:'이 브라우저에서는 음성 인식을 지원하지 않아요. Chrome에서 이용해 주세요.',notHeard:'메뉴를 알아듣지 못했어요. 상품 이름을 다시 말해 주세요.',added:'장바구니에 담았어요.',cleared:'주문 내역을 비웠어요.',payKicker:'ONE MORE STEP',checkoutHeading:'주문을 확인해 주세요',paySub:'결제 방법을 선택하면 주문이 완료돼요.',paymentLabel:'결제 방법 선택',card:'💳 카드 결제',cardSub:'신용카드 · 체크카드',simple:'📱 간편 결제',simpleSub:'모바일 결제 체험',demo:'체험용 키오스크입니다. 실제 카드 승인이나 금액 결제는 발생하지 않습니다.',payTotal:'결제 예정 금액',back:'뒤로',pay:'결제 진행',completeKicker:'THANK YOU',complete:'주문이 완료됐어요!',completeSub:'주문이 정상적으로 접수되었어요.',ticket:'YOUR ORDER NUMBER',newOrder:'새 주문 시작하기',footerLeft:'MOMENT COFFEE · TOUCH ORDER EXPERIENCE',footerRight:'접근성 기능 · 다국어 · 음성 안내',clearConfirm:'장바구니를 비울까요?',add:'담기',popular:'BEST',qty:'수량',prices:'원',modeVoice:'음성으로 주문',high:'고대비',large:'글자 크게',products:[['아메리카노','깊고 깔끔한 풍미의 클래식 커피'],['카페 라테','에스프레소와 부드러운 우유의 조화'],['바닐라 라테','은은한 바닐라 향을 더한 라테'],['레몬 에이드','상큼한 레몬으로 만든 청량한 음료'],['딸기 스무디','달콤한 딸기를 시원하게 갈아낸 음료'],['초코 케이크','진한 초콜릿 풍미의 부드러운 케이크']],cats:['전체','커피','음료','디저트']},
+'en-US':{open:'OPEN · READY TO ORDER',pickup:'DINE IN / TAKE OUT',eyebrow:'A LITTLE MOMENT FOR YOU',welcome:'Make room for a little joy.',welcomeSub:'Take your time and choose what you love.',heroTag:'FRESHLY MADE · EVERY DAY',kicker:'MADE FOR YOUR DAY',menuTitle:'What would you like?',menuSub:'Explore freshly made favorites from MOMENT.',all:'All',coffee:'Coffee',drink:'Drinks',dessert:'Dessert',count:'Items',order:'Your order',orderHint:'Review the items you selected.',emptyTitle:'Your cart is empty',emptySub:'Choose something delicious from the menu.',total:'Order total',checkout:'Continue',clear:'Clear order',assistTitle:'Need a little help?',assistSub:'Listen to the guide or say a menu item to add it.',repeat:'Hear guide',voice:'🎙 Order by voice',listening:'Go ahead. Say the name of a menu item.',stop:'Stop listening',notSupported:'Speech recognition is not supported here. Please try Chrome.',notHeard:'Sorry, I did not catch that. Please try again.',added:'Added to your order.',cleared:'Your order has been cleared.',payKicker:'ONE MORE STEP',checkoutHeading:'Review your order',paySub:'Choose a payment method to complete this demo order.',paymentLabel:'Choose payment method',card:'💳 Card',cardSub:'Credit or debit card',simple:'📱 Quick pay',simpleSub:'Mobile payment demo',demo:'Demo kiosk only. No real card authorization or payment will take place.',payTotal:'Amount due',back:'Back',pay:'Complete demo order',completeKicker:'THANK YOU',complete:'Your order is complete!',completeSub:'Your demo order has been received.',ticket:'YOUR ORDER NUMBER',newOrder:'Start a new order',footerLeft:'MOMENT COFFEE · TOUCH ORDER EXPERIENCE',footerRight:'Accessibility · Multilingual · Voice guide',clearConfirm:'Clear all items from your order?',add:'Add',popular:'BEST',qty:'Qty',prices:'KRW',modeVoice:'Voice ordering',high:'Contrast',large:'Large text',products:[['Americano','A classic cup with a clean, rich finish'],['Cafe latte','Espresso blended with silky milk'],['Vanilla latte','A latte with a hint of vanilla'],['Lemonade','A bright and refreshing lemon drink'],['Strawberry smoothie','A cool blend of sweet strawberries'],['Chocolate cake','Soft cake with rich chocolate flavor']],cats:['All','Coffee','Drinks','Dessert']},
+'ja-JP':{open:'営業中・注文できます',pickup:'店内 / お持ち帰り',eyebrow:'A LITTLE MOMENT FOR YOU',welcome:'今日のひとときをどうぞ。',welcomeSub:'ゆっくりご覧になり、お好きなメニューをお選びください。',heroTag:'FRESHLY MADE · EVERY DAY',kicker:'MADE FOR YOUR DAY',menuTitle:'何になさいますか？',menuSub:'モーメントのおすすめメニューをご覧ください。',all:'すべて',coffee:'コーヒー',drink:'ドリンク',dessert:'デザート',count:'商品',order:'ご注文',orderHint:'選択した商品をご確認ください。',emptyTitle:'カートは空です',emptySub:'メニューから商品をお選びください。',total:'合計金額',checkout:'注文へ進む',clear:'注文を消去',assistTitle:'音声で注文・案内を利用できます',assistSub:'案内を聞くか、商品名を話して追加できます。',repeat:'案内を聞く',voice:'🎙 音声で注文',listening:'商品名を話してください。カートに追加します。',stop:'停止',notSupported:'音声認識に対応していません。Chromeをお試しください。',notHeard:'聞き取れませんでした。もう一度お願いします。',added:'カートに追加しました。',cleared:'注文を消去しました。',payKicker:'ONE MORE STEP',checkoutHeading:'注文内容の確認',paySub:'支払い方法を選択してください。',paymentLabel:'支払い方法',card:'💳 カード',cardSub:'クレジット・デビットカード',simple:'📱 モバイル決済',simpleSub:'モバイル決済体験',demo:'体験用キオスクです。実際のカード決済は行われません。',payTotal:'お支払い金額',back:'戻る',pay:'注文を完了',completeKicker:'THANK YOU',complete:'ご注文ありがとうございます！',completeSub:'体験注文を受け付けました。',ticket:'注文番号',newOrder:'新しい注文を始める',footerLeft:'MOMENT COFFEE · TOUCH ORDER EXPERIENCE',footerRight:'アクセシビリティ · 多言語 · 音声案内',clearConfirm:'注文内容をすべて消去しますか？',add:'追加',popular:'おすすめ',qty:'数量',prices:'₩',high:'高コントラスト',large:'文字を大きく',products:[['アメリカーノ','すっきりとした味わいの定番コーヒー'],['カフェラテ','エスプレッソとミルクの組み合わせ'],['バニララテ','ほのかなバニラの香り'],['レモネード','さわやかなレモンドリンク'],['いちごスムージー','甘いいちごの冷たいスムージー'],['チョコケーキ','濃厚なチョコレートケーキ']],cats:['すべて','コーヒー','ドリンク','デザート']},
+'zh-CN':{open:'营业中 · 可以点餐',pickup:'店内用餐 / 外带',eyebrow:'A LITTLE MOMENT FOR YOU',welcome:'为今天留一点美好。',welcomeSub:'请慢慢挑选您喜欢的饮品和甜点。',heroTag:'FRESHLY MADE · EVERY DAY',kicker:'MADE FOR YOUR DAY',menuTitle:'您想来点什么？',menuSub:'看看 MOMENT 为您准备的新鲜美味。',all:'全部',coffee:'咖啡',drink:'饮料',dessert:'甜点',count:'件商品',order:'您的订单',orderHint:'请确认您选择的商品。',emptyTitle:'购物车还是空的',emptySub:'请从菜单中选择喜欢的商品。',total:'订单总额',checkout:'继续下单',clear:'清空订单',assistTitle:'语音点餐与语音帮助',assistSub:'可以收听提示，或说出商品名称来添加。',repeat:'收听提示',voice:'🎙 语音点餐',listening:'请说出商品名称，我会帮您加入购物车。',stop:'停止聆听',notSupported:'此浏览器不支持语音识别，请尝试 Chrome。',notHeard:'没有听清楚，请再说一次。',added:'已加入购物车。',cleared:'订单已清空。',payKicker:'ONE MORE STEP',checkoutHeading:'请确认您的订单',paySub:'选择支付方式以完成体验订单。',paymentLabel:'选择支付方式',card:'💳 银行卡',cardSub:'信用卡 · 借记卡',simple:'📱 快捷支付',simpleSub:'移动支付体验',demo:'这是体验版自助点餐机，不会进行真实银行卡扣款。',payTotal:'应付金额',back:'返回',pay:'完成体验订单',completeKicker:'THANK YOU',complete:'订单已完成！',completeSub:'您的体验订单已成功提交。',ticket:'订单号码',newOrder:'开始新订单',footerLeft:'MOMENT COFFEE · TOUCH ORDER EXPERIENCE',footerRight:'无障碍 · 多语言 · 语音提示',clearConfirm:'要清空所有订单吗？',add:'添加',popular:'人气',qty:'数量',prices:'₩',high:'高对比度',large:'放大字体',products:[['美式咖啡','口感清爽浓郁的经典咖啡'],['拿铁','浓缩咖啡与柔滑牛奶的组合'],['香草拿铁','带有淡淡香草香气的拿铁'],['柠檬汽水','清爽的柠檬饮品'],['草莓冰沙','香甜草莓制成的冰爽饮品'],['巧克力蛋糕','浓郁巧克力风味蛋糕']],cats:['全部','咖啡','饮料','甜点']}
 };
-const items=[{price:3000,cat:0,emoji:'☕',aliases:['아메리카노','americano','アメリカーノ','美式咖啡']},{price:3800,cat:0,emoji:'🥛',aliases:['카페라테','카페라떼','latte','カフェラテ','拿铁']},{price:4300,cat:0,emoji:'🍦',aliases:['바닐라 라테','바닐라라테','vanilla latte','バニララテ','香草拿铁']},{price:4200,cat:1,emoji:'🍋',aliases:['레몬에이드','레몬 에이드','lemonade','レモネード','柠檬汽水']},{price:4800,cat:1,emoji:'🍓',aliases:['딸기 스무디','딸기스무디','strawberry smoothie','いちごスムージー','草莓冰沙']},{price:5200,cat:2,emoji:'🍰',aliases:['초코 케이크','초코케이크','chocolate cake','チョコケーキ','巧克力蛋糕']}];
-let lang='ko-KR',mode='guided',cat=-1,cart={},rec=null,listening=false;
-const d=()=>T[lang],money=n=>new Intl.NumberFormat(lang==='en-US'?'en-US':lang==='ja-JP'?'ja-JP':'ko-KR').format(n)+(lang==='en-US'?' KRW':d().currency);
-function say(s){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang=lang;u.rate=.9;speechSynthesis.speak(u)}
-function msg(s,voice=false){$('status').textContent=s;if(voice)say(s)}
-function render(){let x=d();document.documentElement.lang=lang;[['brand','brand'],['subtitle','sub'],['welcome','welcome'],['desc','desc'],['mode','mode'],['guided','guided'],['free','free'],['menu','menu'],['menuSub','menuSub'],['tip','tip'],['voiceTitle','voice'],['voiceHelp','help'],['repeat','repeat'],['cartTitle','cart'],['totalLabel','total'],['checkout','checkout'],['done','done'],['doneSub','doneSub'],['again','again'],['reset','reset']].forEach(([id,k])=>$(id).textContent=x[k]);$('mic').textContent=listening?x.stop:x.mic;$('guided').classList.toggle('active',mode==='guided');$('free').classList.toggle('active',mode==='free');$('tip').hidden=mode==='free';$('cats').innerHTML='';x.cats.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.classList.toggle('active',cat===i-1);b.onclick=()=>{cat=i-1;products()};$('cats').append(b)});products();basket()}
-function products(){$('products').innerHTML='';items.forEach((p,i)=>{if(cat!==-1&&p.cat!==cat)return;let a=document.createElement('article');a.className='product';a.innerHTML='<div class="emoji">'+p.emoji+'</div><h3></h3><p></p><button></button>';a.querySelector('h3').textContent=d().names[i];a.querySelector('p').textContent=d().desc2[i]+' · '+money(p.price);a.querySelector('button').textContent=d().add;a.querySelector('button').onclick=()=>add(i,1);$('products').append(a)})}
-function basket(){let entries=Object.entries(cart),count=entries.reduce((s,[,q])=>s+q,0);$('count').textContent=count;$('cartItems').innerHTML='';if(!count)$('cartItems').textContent=d().empty;entries.forEach(([i,q])=>{let p=items[i],r=document.createElement('div');r.className='cartrow';let n=document.createElement('b');n.textContent=p.emoji+' '+d().names[i]+' · '+money(p.price*q);let c=document.createElement('div');c.className='qty';let m=document.createElement('button'),v=document.createElement('span'),plus=document.createElement('button');m.textContent='−';v.textContent=q;plus.textContent='+';m.onclick=()=>add(i,-1);plus.onclick=()=>add(i,1);c.append(m,v,plus);r.append(n,c);$('cartItems').append(r)});$('total').textContent=money(entries.reduce((s,[i,q])=>s+items[i].price*q,0));$('checkout').disabled=!count}
-function add(i,n){cart[i]=Math.max(0,(cart[i]||0)+n);if(!cart[i])delete cart[i];basket();if(n>0)msg(d().added,true)}
-function stop(){if(rec&&listening)try{rec.stop()}catch(e){}listening=false}
-function reset(){stop();cart={};cat=-1;$('modal').classList.remove('show');render();msg(d().reset,true)}
-function listen(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){msg(d().unsupported,true);return}if(listening){stop();render();return}rec=new SR();rec.lang=lang;rec.interimResults=false;rec.maxAlternatives=1;rec.onstart=()=>{listening=true;render();msg(d().listening,true)};rec.onresult=e=>{let s=e.results[0][0].transcript.toLowerCase(),hit=items.map((p,i)=>({i,a:p.aliases.find(a=>s.includes(a.toLowerCase()))})).filter(v=>v.a).sort((a,b)=>b.a.length-a.a.length)[0];if(hit){let n=s.match(/[1-9]/);add(hit.i,n?Number(n[0]):1)}else msg(d().nomatch,true)};rec.onerror=()=>msg(d().nomatch,true);rec.onend=()=>{listening=false;render()};try{rec.start()}catch(e){msg(d().unsupported,true)}}
-$('lang').onchange=e=>{lang=e.target.value;stop();render();say(d().welcome)};$('guided').onclick=()=>{mode='guided';render();say(d().tip)};$('free').onclick=()=>{mode='free';render()};$('reset').onclick=reset;$('mic').onclick=listen;$('repeat').onclick=()=>say(d().welcome+' '+d().tip+' '+d().help);$('checkout').onclick=()=>{$('modal').classList.add('show');say(d().done)};$('again').onclick=reset;$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};render();
+const items=[
+{id:0,category:0,price:3000,image:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&auto=format&fit=crop&q=85',aliases:['아메리카노','americano','アメリカーノ','美式咖啡']},
+{id:1,category:0,price:3800,image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&auto=format&fit=crop&q=85',aliases:['카페 라테','카페라테','카페라떼','latte','cafe latte','カフェラテ','拿铁']},
+{id:2,category:0,price:4300,image:'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=800&auto=format&fit=crop&q=85',aliases:['바닐라 라테','바닐라라테','vanilla latte','バニララテ','香草拿铁']},
+{id:3,category:1,price:4200,image:'https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?w=800&auto=format&fit=crop&q=85',aliases:['레몬 에이드','레몬에이드','lemonade','レモネード','柠檬汽水']},
+{id:4,category:1,price:4800,image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800&auto=format&fit=crop&q=85',aliases:['딸기 스무디','딸기스무디','strawberry smoothie','いちごスムージー','草莓冰沙']},
+{id:5,category:2,price:5200,image:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&auto=format&fit=crop&q=85',aliases:['초코 케이크','초코케이크','chocolate cake','チョコケーキ','巧克力蛋糕']}
+];
+let lang='ko-KR',category=-1,cart={},selectedPayment='card',recognition=null,isListening=false,orderCount=1;
+const t=()=>translations[lang];
+const money=n=>new Intl.NumberFormat(lang==='en-US'?'en-US':lang==='ja-JP'?'ja-JP':'ko-KR').format(n)+(lang==='en-US'?' KRW':lang==='ja-JP'?'円':lang==='zh-CN'?'₩':'원');
+const itemName=i=>t().products[i][0];
+function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;utterance.rate=.92;window.speechSynthesis.speak(utterance)}
+function status(text,announce){$('liveStatus').textContent=text;if(announce)speak(text)}
+function applyLanguage(){
+ const x=t();document.documentElement.lang=lang;
+ const pairs={openText:'open',pickupText:'pickup',heroEyebrow:'eyebrow',welcome:'welcome',welcomeSub:'welcomeSub',heroTag:'heroTag',menuKicker:'kicker',menuTitle:'menuTitle',menuSub:'menuSub',orderTitle:'order',orderHint:'orderHint',totalLabel:'total',checkoutBtn:'checkout',clearBtn:'clear',assistTitle:'assistTitle',assistSub:'assistSub',repeatBtn:'repeat',footerLeft:'footerLeft',footerRight:'footerRight',payKicker:'payKicker',checkoutHeading:'checkoutHeading',paySub:'paySub',paymentLabel:'paymentLabel',cardTitle:'card',cardSub:'cardSub',simpleTitle:'simple',simpleSub:'simpleSub',demoNote:'demo',payTotalLabel:'payTotal',cancelPay:'back',confirmPay:'pay',completeKicker:'completeKicker',completeHeading:'complete',completeSub:'completeSub',ticketLabel:'ticket',newOrder:'newOrder'};
+ Object.keys(pairs).forEach(id=>$(id).textContent=x[pairs[id]]);
+ $('contrastBtn').textContent=x.high;$('textBtn').textContent=x.large;$('voiceBtn').textContent=isListening?x.stop:x.voice;
+ renderCategories();renderProducts();renderCart();renderPayment();
+}
+function renderCategories(){
+ const c=$('categories');c.innerHTML='';
+ const names=t().cats;
+ names.forEach((name,index)=>{const b=document.createElement('button');b.type='button';b.className='category'+(category===index-1?' active':'');b.textContent=name;b.setAttribute('aria-pressed',String(category===index-1));b.onclick=()=>{category=index-1;renderCategories();renderProducts()};c.append(b)});
+}
+function renderProducts(){
+ const x=t(),list=$('products');list.innerHTML='';
+ const visible=items.filter(it=>category===-1||it.category===category);
+ $('resultCount').textContent=(lang==='ko-KR'?'메뉴 ':lang==='en-US'?'':lang==='ja-JP'?'メニュー ':'菜单 ')+visible.length+(lang==='ko-KR'?'개':lang==='en-US'?' '+(visible.length===1?'item':'items'):lang==='ja-JP'?'品':'件');
+ visible.forEach(it=>{
+  const card=document.createElement('article');card.className='product';
+  const photo=document.createElement('div');photo.className='product-photo';
+  const img=document.createElement('img');img.src=it.image;img.alt=itemName(it);img.loading='lazy';img.onerror=()=>{img.style.display='none';photo.style.background='linear-gradient(135deg,#e6e0d4,#c6d2c6)';photo.textContent='MOMENT'};
+  photo.append(img);
+  const mark=document.createElement('span');mark.className='photo-mark';mark.textContent=it.id===0||it.id===5?x.popular:(it.category===0?x.coffee:it.category===1?x.drink:x.dessert);photo.append(mark);
+  const info=document.createElement('div');info.className='product-info';
+  const row=document.createElement('div');row.className='product-title-row';
+  const title=document.createElement('h3');title.textContent=itemName(it.id);row.append(title);
+  const desc=document.createElement('p');desc.className='product-desc';desc.textContent=x.products[it.id][1];
+  const bottom=document.createElement('div');bottom.className='product-bottom';
+  const price=document.createElement('span');price.className='price';price.textContent=money(it.price);
+  const add=document.createElement('button');add.type='button';add.className='add-btn';add.textContent='+';add.setAttribute('aria-label',x.add+' '+itemName(it.id));add.onclick=()=>changeQty(it.id,1);
+  bottom.append(price,add);info.append(row,desc,bottom);card.append(photo,info);list.append(card);
+ });
+}
+function changeQty(id,delta){cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];renderCart();if(delta>0)status(t().added,true)}
+function renderCart(){
+ const node=$('cartItems');node.innerHTML='';const ids=Object.keys(cart).map(Number),count=ids.reduce((s,id)=>s+cart[id],0);
+ if(!count){const empty=document.createElement('div');empty.className='empty-state';const icon=document.createElement('div');icon.className='empty-icon';icon.textContent='🧾';const strong=document.createElement('strong');strong.id='emptyTitle';strong.textContent=t().emptyTitle;const span=document.createElement('span');span.id='emptySub';span.textContent=t().emptySub;empty.append(icon,strong,span);node.append(empty)}
+ ids.forEach(id=>{const it=items[id],row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('div');name.className='cart-item-name';name.textContent=itemName(id);const price=document.createElement('div');price.className='cart-item-price';price.textContent=money(it.price*cart[id]);info.append(name,price);const controls=document.createElement('div');controls.className='quantity';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','− '+itemName(id));minus.onclick=()=>changeQty(id,-1);const qty=document.createElement('span');qty.textContent=cart[id];qty.setAttribute('aria-label',t().qty);const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','+ '+itemName(id));plus.onclick=()=>changeQty(id,1);controls.append(minus,qty,plus);row.append(info,controls);node.append(row)});
+ const total=ids.reduce((sum,id)=>sum+items[id].price*cart[id],0);$('total').textContent=money(total);$('payTotal').textContent=money(total);$('checkoutBtn').disabled=count===0;$('checkoutBtn').setAttribute('aria-disabled',String(count===0));
+}
+function renderPayment(){document.querySelectorAll('.payment-option').forEach(b=>{const on=b.dataset.pay===selectedPayment;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))})}
+function openCheckout(){if(!Object.keys(cart).length)return;$('checkoutModal').classList.add('show');$('cancelPay').focus();renderCart()}
+function finishOrder(){const code='M-'+String(Date.now()).slice(-4);$('orderCode').textContent=code;$('checkoutModal').classList.remove('show');$('completeModal').classList.add('show');$('newOrder').focus();speak(t().complete+' '+t().ticket+' '+code);cart={};renderCart()}
+function resetOrder(){cart={};$('completeModal').classList.remove('show');$('checkoutModal').classList.remove('show');renderCart();status(t().cleared,false)}
+function voiceOrder(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){status(t().notSupported,true);return}
+ if(isListening){try{recognition.stop()}catch(e){}isListening=false;$('voiceBtn').textContent=t().voice;return}
+ recognition=new SR();recognition.lang=lang;recognition.interimResults=false;recognition.maxAlternatives=2;
+ recognition.onstart=()=>{isListening=true;$('voiceBtn').textContent=t().stop;status(t().listening,true)};
+ recognition.onresult=e=>{
+  const spoken=e.results[0][0].transcript.toLowerCase();
+  const match=items.map(it=>({id:it.id,alias:it.aliases.find(a=>spoken.includes(a.toLowerCase()))})).filter(x=>x.alias).sort((a,b)=>b.alias.length-a.alias.length)[0];
+  if(match){let qty=1;const n=spoken.match(/[1-9]/);if(n)qty=Number(n[0]);else if(/두|둘|two|二/.test(spoken))qty=2;else if(/세|셋|three|三/.test(spoken))qty=3;changeQty(match.id,qty)}
+  else status(t().notHeard,true);
+ };
+ recognition.onerror=()=>status(t().notHeard,true);
+ recognition.onend=()=>{isListening=false;$('voiceBtn').textContent=t().voice};
+ try{recognition.start()}catch(err){status(t().notSupported,true)}
+}
+$('lang').addEventListener('change',e=>{lang=e.target.value;if(isListening&&recognition){try{recognition.stop()}catch(err){}}isListening=false;applyLanguage();speak(t().welcome)});
+$('contrastBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('high-contrast');$('contrastBtn').setAttribute('aria-pressed',String(on))});
+$('textBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('large-text');$('textBtn').setAttribute('aria-pressed',String(on))});
+$('voiceBtn').addEventListener('click',voiceOrder);
+$('repeatBtn').addEventListener('click',()=>speak(t().welcome+' '+t().menuSub+' '+t().assistSub));
+$('checkoutBtn').addEventListener('click',openCheckout);
+$('clearBtn').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(window.confirm(t().clearConfirm)){cart={};renderCart();status(t().cleared,false)}});
+document.querySelectorAll('.payment-option').forEach(b=>b.addEventListener('click',()=>{selectedPayment=b.dataset.pay;renderPayment()}));
+$('cancelPay').addEventListener('click',()=>$('checkoutModal').classList.remove('show'));
+$('confirmPay').addEventListener('click',finishOrder);
+$('newOrder').addEventListener('click',resetOrder);
+['checkoutModal','completeModal'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ $('checkoutModal').classList.remove('show');$('completeModal').classList.remove('show')}});
+applyLanguage();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
