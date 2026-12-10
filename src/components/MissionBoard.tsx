@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mission, GameMode } from '../types';
+import { Locale, t } from '../i18n';
 import { Trophy, CheckCircle, Circle, ChevronDown, ChevronUp, Target } from 'lucide-react';
 
 interface MissionBoardProps {
@@ -7,13 +8,14 @@ interface MissionBoardProps {
   mode: GameMode;
   score: number;
   completedSteps: boolean[];
+  locale?: Locale;
 }
 
-export default function MissionBoard({ mission, mode, score, completedSteps }: MissionBoardProps) {
+export default function MissionBoard({ mission, mode, score, completedSteps, locale = 'ko' }: MissionBoardProps) {
   const [expanded, setExpanded] = useState(false);
-  const stepLabels = ['매장선택', '장바구니', '멤버십적립', '결제수단', '결제완료'];
+  const stepLabels = t(locale, 'steps');
   const description = mode === 'PRACTICE'
-    ? '원하는 메뉴를 마음껏 담고 결제 과정을 연습해보세요!'
+    ? t(locale, 'practiceGuide')
     : mission?.description || '오늘의 미션을 확인해 주세요.';
   const doneCount = completedSteps.filter(Boolean).length;
 
@@ -23,15 +25,15 @@ export default function MissionBoard({ mission, mode, score, completedSteps }: M
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 rounded-lg bg-mission-bg px-2.5 py-1 text-xs font-black text-[#856404]">
-              {mode === 'TUTORIAL' ? '💡 튜토리얼' : mode === 'PRACTICE' ? '✨ 자유 연습' : '🎮 실전 미션'}
+              {mode === 'TUTORIAL' ? '💡 ' + t(locale, 'tutorialMode') : mode === 'PRACTICE' ? '✨ ' + t(locale, 'practiceMode') : '🎮 ' + t(locale, 'gameMode')}
             </span>
             {mode !== 'PRACTICE' && mission?.difficulty && (
               <span className="shrink-0 text-[10px] font-bold text-wood-light">
-                {mission.difficulty === 'HARD' ? '하드' : '이지'}
+                {mission.difficulty === 'HARD' ? t(locale, 'hard') : t(locale, 'easy')}
               </span>
             )}
             <span className="truncate text-xs font-bold text-wood-light">
-              {doneCount}/5 단계 완료
+              {doneCount}/5 {t(locale, 'progress')}
             </span>
           </div>
           {mode === 'GAME' && (
@@ -47,7 +49,7 @@ export default function MissionBoard({ mission, mode, score, completedSteps }: M
             className="flex min-h-10 shrink-0 items-center gap-1 rounded-xl border-2 border-uiborder bg-white px-3 py-2 text-xs font-extrabold text-wood hover:bg-mission-bg focus-visible:outline focus-visible:outline-4"
           >
             <Target size={14} />
-            {expanded ? '미션 접기' : '미션 보기'}
+            {expanded ? t(locale, 'hideMission') : t(locale, 'showMission')}
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
@@ -67,14 +69,14 @@ export default function MissionBoard({ mission, mode, score, completedSteps }: M
           <div className="mt-3 space-y-3">
             <div className="rounded-2xl border-2 border-[#F3E5AB] bg-mission-bg p-3">
               <h2 className="mb-1 text-[10px] font-black uppercase tracking-wider text-[#856404]">
-                {mode === 'PRACTICE' ? '자유 연습 안내' : '오늘의 미션'}
+                {mode === 'PRACTICE' ? t(locale, 'practiceMode') : t(locale, 'mission')}
               </h2>
               <p className="whitespace-pre-line text-xs font-bold leading-relaxed text-[#856404] sm:text-sm">
                 {description}
               </p>
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-uiborder pt-2">
-              <span className="shrink-0 text-[10px] font-bold text-wood/60">주문 진행도</span>
+              <span className="shrink-0 text-[10px] font-bold text-wood/60">{t(locale, 'orderProgress')}</span>
               <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
                 {stepLabels.map((label, idx) => (
                   <div key={label} className="flex items-center gap-1">
