@@ -417,7 +417,12 @@ export default function VoiceAccessibility(props: Props) {
     startedRef.current = false;
     skipNextAnnouncementRef.current = true;
     setEnabled(true);
-    speak('음성 주문을 시작합니다. 튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요. 음성 종료라고 말하면 음성 주문을 끌 수 있습니다.');
+    // Start recognition directly from the user's screen-reader activation so
+    // the browser can request microphone permission while user activation is valid.
+    startRecognition();
+    window.setTimeout(() => {
+      speak('음성 주문을 시작합니다. 튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요. 음성 종료라고 말하면 음성 주문을 끌 수 있습니다.');
+    }, 350);
   };
 
   return (
