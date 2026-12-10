@@ -45,34 +45,9 @@ export default function OptionsModal({
     }
   }, [menuItem]);
 
-  if (!isOpen || !menuItem) return null;
-
-  const handleTempChange = (temp: 'ICE' | 'HOT') => {
-    playSound('click');
-    setTemperature(temp);
-  };
-
-  const handleOptionToggle = (opt: 'shot' | 'syrup') => {
-    playSound('click');
-    setOptions((prev) => ({
-      ...prev,
-      [opt]: !prev[opt],
-    }));
-  };
-
-  // Real-time calculated price
-  const extraPrice =
-    (options.shot ? OPTION_PRICES.shot : 0) +
-    (options.syrup ? OPTION_PRICES.syrup : 0);
-  const totalPrice = menuItem.price + extraPrice;
-
-  const handleSubmit = () => {
-    onConfirm(temperature, options);
-  };
-
   // Voice choices use the same temperature and add-on state as touch controls.
   useEffect(() => {
-    if (!isOpen || !voiceEnabled || !voiceCommand) return;
+    if (!isOpen || !voiceEnabled || !voiceCommand || !menuItem) return;
     const command = voiceCommand.text.toLocaleLowerCase().replace(/[\\s.,!?]/g, '');
     if (command.includes('취소') || command.includes('닫아')) {
       onVoiceFeedback?.('메뉴 선택을 취소했어요.');
@@ -110,11 +85,38 @@ export default function OptionsModal({
       return;
     }
     if (command.includes('담아') || command.includes('확인') || command.includes('완료')) {
-      handleSubmit();
+      onConfirm(temperature, options);
       return;
     }
     onVoiceFeedback?.('아이스 또는 핫, 샷 추가, 시럽 추가, 담아 줘, 취소 중 하나를 말씀해 주세요.');
   }, [voiceCommand?.id, isOpen, voiceEnabled]);
+
+  if (!isOpen || !menuItem) return null;
+
+  const handleTempChange = (temp: 'ICE' | 'HOT') => {
+    playSound('click');
+    setTemperature(temp);
+  };
+
+  const handleOptionToggle = (opt: 'shot' | 'syrup') => {
+    playSound('click');
+    setOptions((prev) => ({
+      ...prev,
+      [opt]: !prev[opt],
+    }));
+  };
+
+  // Real-time calculated price
+  const extraPrice =
+    (options.shot ? OPTION_PRICES.shot : 0) +
+    (options.syrup ? OPTION_PRICES.syrup : 0);
+  const totalPrice = menuItem.price + extraPrice;
+
+  const handleSubmit = () => {
+    onConfirm(temperature, options);
+  };
+
+
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-fade-in">
