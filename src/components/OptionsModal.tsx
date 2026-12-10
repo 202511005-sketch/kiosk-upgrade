@@ -302,7 +302,7 @@ export default function OptionsModal({
               }}
               className="w-full py-3.5 bg-sage hover:bg-sage-hover text-white rounded-2xl font-bold transition-all shadow-md active:scale-98 cursor-pointer text-sm flex items-center justify-center gap-1.5 border border-sage/20"
             >
-              장바구니 {locale === 'en' ? 'Add to cart' : locale === 'ja' ? 'カートに追加' : locale === 'zh' ? '加入购物车' : '담기'} ({totalPrice.toLocaleString()}원)
+              {locale === 'en' ? 'Add to cart' : locale === 'ja' ? 'カートに追加' : locale === 'zh' ? '加入购物车' : '장바구니에 담기'} ({totalPrice.toLocaleString()}원)
             </button>
             {isTutorial && (
               <div className="absolute -top-3 -right-3">
