@@ -706,8 +706,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-start text-slate-800 font-sans relative overflow-x-hidden py-4 sm:py-8">
-      <AccessibilityPanel />
+      <AccessibilityPanel locale={locale} />
       <VoiceAccessibility
+        locale={locale}
         apiRef={voiceApiRef}
         snapshot={{
           gameMode,
@@ -1885,6 +1886,7 @@ export default function App() {
 
       {/* 1. Options Selection Modal (Step 3 popup over Step 2) */}
       <OptionsModal
+        locale={locale}
         isOpen={selectedOptionItem !== null}
         menuItem={selectedOptionItem}
         onClose={() => { setVoiceOptionCommand(null); setSelectedOptionItem(null); }}
