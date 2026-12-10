@@ -436,12 +436,11 @@ export default function VoiceAccessibility(props: Props) {
   return (
     <>
       <button
-        autoFocus
         type="button"
         onClick={toggle}
         aria-pressed={enabled}
         aria-label={enabled ? '음성 주문 모드 종료' : '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.'}
-        className="fixed bottom-3 right-3 z-[100] inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg transition-transform active:scale-95"
+        className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg transition-transform active:scale-95"
         style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))' }}
       >
         <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
