@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CartItem, Category, GameMode, KioskStep, MenuItem, Mission } from '../types';
 import { MENU_ITEMS } from '../data';
+import { Locale } from '../i18n';
 
 type PaymentMethod = 'CASH' | 'CARD' | 'POINT';
 
@@ -29,6 +30,7 @@ interface VoiceApi {
 }
 
 interface Props {
+  locale?: Locale;
   snapshot: VoiceSnapshot;
   apiRef: { current: VoiceApi | null };
   onStartTutorial: () => void;
@@ -55,6 +57,7 @@ interface Props {
 
 export default function VoiceAccessibility(props: Props) {
   const { snapshot, apiRef } = props;
+  const speechLocale = props.locale === 'en' ? 'en-US' : props.locale === 'ja' ? 'ja-JP' : props.locale === 'zh' ? 'zh-CN' : 'ko-KR';
   const [enabled, setEnabled] = useState(false);
   const [listening, setListening] = useState(false);
   const [statusText, setStatusText] = useState('');
@@ -80,7 +83,7 @@ export default function VoiceAccessibility(props: Props) {
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = 'ko-KR';
+    utterance.lang = speechLocale;
     utterance.rate = 0.94;
     utterance.pitch = 1;
 
@@ -120,7 +123,7 @@ export default function VoiceAccessibility(props: Props) {
 
     try {
       const recognition = new Recognition();
-      recognition.lang = 'ko-KR';
+      recognition.lang = speechLocale;
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
