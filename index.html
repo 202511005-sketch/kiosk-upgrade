@@ -234,6 +234,21 @@ body.large-text #textBtn[aria-pressed="true"] {background:var(--green)!important
 #products .add-btn{flex:0 0 45px}
 @media(max-width:520px){#products .add-btn{flex-basis:39px}}
 
+
+/* Clear feedback when a menu item is selected */
+#repeatBtn.guide-on{background:#214c3c!important;color:#fff!important;border-color:#214c3c!important;box-shadow:0 0 0 4px #214c3c22}
+#repeatBtn[aria-pressed="true"]::before{content:"● ";color:#b8e2c5}
+.product.just-added{animation:productAdded .55s ease}
+.add-btn.added-pop{background:#214c3c!important;color:#fff!important;animation:addPop .42s ease}
+.add-btn.pending-confirm{width:auto!important;min-width:86px!important;padding:0 10px!important;background:#d97845!important;color:#fff!important;font-size:14px!important}
+.order-panel.cart-updated{animation:cartUpdated .55s ease}
+.cart-item.cart-item-pop{animation:cartRowPop .45s ease}
+@keyframes productAdded{0%{transform:scale(1)}45%{transform:scale(1.025);box-shadow:0 0 0 4px #6ba47a55}100%{transform:scale(1)}}
+@keyframes addPop{0%{transform:scale(.85)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes cartUpdated{0%{box-shadow:0 0 0 0 #6ba47a00}35%{box-shadow:0 0 0 6px #6ba47a55}100%{box-shadow:var(--shadow)}}
+@keyframes cartRowPop{0%{background:#e5f2e8;transform:translateY(5px)}100%{background:transparent;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.product.just-added,.add-btn.added-pop,.order-panel.cart-updated,.cart-item.cart-item-pop{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -353,12 +368,47 @@ const items=[
 {id:4,category:1,price:4800,image:'https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=800&auto=format&fit=crop&q=85',aliases:['딸기 스무디','딸기스무디','strawberry smoothie','いちごスムージー','草莓冰沙']},
 {id:5,category:2,price:5200,image:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&auto=format&fit=crop&q=85',aliases:['초코 케이크','초코케이크','chocolate cake','チョコケーキ','巧克力蛋糕']}
 ];
-let lang='ko-KR',category=-1,cart={},selectedPayment='card',recognition=null,isListening=false,orderCount=1;
+let lang='ko-KR',category=-1,cart={},selectedPayment='card',recognition=null,isListening=false,orderCount=1,guideEnabled=false,pendingAddId=null;
 const t=()=>translations[lang];
 const money=n=>new Intl.NumberFormat(lang==='en-US'?'en-US':lang==='ja-JP'?'ja-JP':'ko-KR').format(n)+(lang==='en-US'?' KRW':lang==='ja-JP'?'円':lang==='zh-CN'?'₩':'원');
 const itemName=i=>t().products[i][0];
 function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;utterance.rate=lang==='ko-KR'?.98:.95;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const matching=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0]));const preferred=matching.find(v=>/google|microsoft|yuna|sunhi|sora|kyoko|tingting/i.test(v.name))||matching.find(v=>v.localService)||matching[0];if(preferred)utterance.voice=preferred;window.speechSynthesis.speak(utterance)}
-function status(text,announce){$('liveStatus').textContent=text;if(announce)speak(text)}
+function status(text,announce){$('liveStatus').textContent=text;if(announce&&guideEnabled)speak(text)}
+function clickBeep(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.09);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.1);osc.onended=()=>ctx.close()}catch(e){}
+}
+function setGuideButton(){
+ const b=$('repeatBtn');b.textContent=guideEnabled?'안내 듣기 끄기':'안내 듣기';
+ b.setAttribute('aria-pressed',String(guideEnabled));
+ b.classList.toggle('guide-on',guideEnabled);
+}
+function handleAddClick(id,button){
+ const name=itemName(id);
+ if(!guideEnabled){clickBeep();changeQty(id,1,false);animateAdded(id,button);return}
+ if(pendingAddId!==id){
+  pendingAddId=id;
+  document.querySelectorAll('.add-btn').forEach(b=>{b.classList.remove('pending-confirm');if(b!==button)b.textContent='+'});
+  button.textContent='✓ 확인';
+  button.classList.add('pending-confirm');
+  speak(name+'를 장바구니에 담을까요? 담으려면 확인 버튼을 한 번 더 눌러주세요.');
+  status(name+'를 담으려면 확인 버튼을 한 번 더 눌러주세요.',false);
+  return;
+ }
+ pendingAddId=null;
+ button.classList.remove('pending-confirm');
+ button.textContent='+';
+ changeQty(id,1,true);
+ animateAdded(id,button);
+}
+function animateAdded(id,button){
+ const card=document.querySelector('.product[data-product-id="'+id+'"]');
+ if(card){card.classList.remove('just-added');void card.offsetWidth;card.classList.add('just-added');}
+ if(button){button.classList.remove('added-pop');void button.offsetWidth;button.classList.add('added-pop');button.textContent='✓';setTimeout(()=>{button.textContent='+';button.classList.remove('added-pop')},850)}
+ const panel=$('order-panel')||document.querySelector('.order-panel');
+ if(panel){panel.classList.remove('cart-updated');void panel.offsetWidth;panel.classList.add('cart-updated');setTimeout(()=>panel.classList.remove('cart-updated'),650)}
+ const row=document.querySelector('.cart-item[data-cart-id="'+id+'"]');
+ if(row){row.classList.remove('cart-item-pop');void row.offsetWidth;row.classList.add('cart-item-pop')}
+}
 function applyLanguage(){
  const x=t();document.documentElement.lang=lang;
  const pairs={openText:'open',pickupText:'pickup',heroEyebrow:'eyebrow',welcome:'welcome',welcomeSub:'welcomeSub',heroTag:'heroTag',menuKicker:'kicker',menuTitle:'menuTitle',menuSub:'menuSub',orderTitle:'order',orderHint:'orderHint',totalLabel:'total',checkoutBtn:'checkout',clearBtn:'clear',assistTitle:'assistTitle',assistSub:'assistSub',repeatBtn:'repeat',footerLeft:'footerLeft',footerRight:'footerRight',payKicker:'payKicker',checkoutHeading:'checkoutHeading',paySub:'paySub',paymentLabel:'paymentLabel',cardTitle:'card',cardSub:'cardSub',simpleTitle:'simple',simpleSub:'simpleSub',demoNote:'demo',payTotalLabel:'payTotal',cancelPay:'back',confirmPay:'pay',completeKicker:'completeKicker',completeHeading:'complete',completeSub:'completeSub',ticketLabel:'ticket',newOrder:'newOrder'};
@@ -406,16 +456,16 @@ function renderProducts(){
   if(price)price.textContent=money(item.price);
   if(add){
    add.setAttribute('aria-label',x.add+' '+productText[0]+' '+money(item.price));
-   add.onclick=()=>changeQty(id,1);
+   add.onclick=()=>handleAddClick(id,add);
   }
  });
  $('resultCount').textContent=(lang==='ko-KR'?'메뉴 ':lang==='en-US'?'':lang==='ja-JP'?'メニュー ':'菜单 ')+visibleCount+(lang==='ko-KR'?'개':lang==='en-US'?' '+(visibleCount===1?'item':'items'):lang==='ja-JP'?'品':'件');
 }
-function changeQty(id,delta){cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];renderCart();if(delta>0)status(t().added,true)}
+function changeQty(id,delta,announce=true){cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];renderCart();if(delta>0&&announce&&guideEnabled)speak(itemName(id)+'를 장바구니에 담았어요.')}
 function renderCart(){
  const node=$('cartItems');node.innerHTML='';const ids=Object.keys(cart).map(Number),count=ids.reduce((s,id)=>s+cart[id],0);
  if(!count){const empty=document.createElement('div');empty.className='empty-state';const icon=document.createElement('div');icon.className='empty-icon';icon.textContent='🧾';const strong=document.createElement('strong');strong.id='emptyTitle';strong.textContent=t().emptyTitle;const span=document.createElement('span');span.id='emptySub';span.textContent=t().emptySub;empty.append(icon,strong,span);node.append(empty)}
- ids.forEach(id=>{const it=items[id],row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('div');name.className='cart-item-name';name.textContent=itemName(id);const price=document.createElement('div');price.className='cart-item-price';price.textContent=money(it.price*cart[id]);info.append(name,price);const controls=document.createElement('div');controls.className='quantity';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','− '+itemName(id));minus.onclick=()=>changeQty(id,-1);const qty=document.createElement('span');qty.textContent=cart[id];qty.setAttribute('aria-label',t().qty);const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','+ '+itemName(id));plus.onclick=()=>changeQty(id,1);controls.append(minus,qty,plus);row.append(info,controls);node.append(row)});
+ ids.forEach(id=>{const it=items[id],row=document.createElement('div');row.className='cart-item';const info=document.createElement('div');const name=document.createElement('div');name.className='cart-item-name';name.textContent=itemName(id);const price=document.createElement('div');price.className='cart-item-price';price.textContent=money(it.price*cart[id]);info.append(name,price);const controls=document.createElement('div');controls.className='quantity';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','− '+itemName(id));minus.onclick=()=>changeQty(id,-1);const qty=document.createElement('span');qty.textContent=cart[id];qty.setAttribute('aria-label',t().qty);const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','+ '+itemName(id));plus.onclick=()=>changeQty(id,1);controls.append(minus,qty,plus);row.dataset.cartId=String(id);row.append(info,controls);node.append(row)});
  const total=ids.reduce((sum,id)=>sum+items[id].price*cart[id],0);$('total').textContent=money(total);$('payTotal').textContent=money(total);$('checkoutBtn').disabled=count===0;$('checkoutBtn').setAttribute('aria-disabled',String(count===0));
 }
 function renderPayment(){document.querySelectorAll('.payment-option').forEach(b=>{const on=b.dataset.pay===selectedPayment;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))})}
@@ -438,13 +488,19 @@ function voiceOrder(){
  recognition.onend=()=>{isListening=false;$('voiceBtn').textContent=t().voice;$('voiceStartTop').textContent='🎙 음성 주문 바로 시작'};
  try{recognition.start()}catch(err){status(t().notSupported,true)}
 }
-$('lang').addEventListener('change',e=>{lang=e.target.value;if(isListening&&recognition){try{recognition.stop()}catch(err){}}isListening=false;applyLanguage();speak(t().welcome)});
+$('lang').addEventListener('change',e=>{lang=e.target.value;if(isListening&&recognition){try{recognition.stop()}catch(err){}}isListening=false;applyLanguage();setGuideButton();speak(t().welcome)});
 if('speechSynthesis'in window){window.speechSynthesis.onvoiceschanged=()=>{};}
 $('contrastBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('high-contrast');$('contrastBtn').setAttribute('aria-pressed',String(on))});
 $('textBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('large-text');$('textBtn').setAttribute('aria-pressed',String(on));$('textBtn').textContent=on?'기본 글꼴':'글자 크게';status(on?'큰 글꼴을 켰어요.':'기본 글꼴로 돌아왔어요.',false)});
 $('voiceBtn').addEventListener('click',voiceOrder);
 $('voiceStartTop').addEventListener('click',voiceOrder);
-$('repeatBtn').addEventListener('click',()=>speak(t().welcome+' '+t().menuSub+' '+t().assistSub));
+$('repeatBtn').addEventListener('click',()=>{
+ guideEnabled=!guideEnabled;pendingAddId=null;
+ document.querySelectorAll('.add-btn').forEach(b=>{b.textContent='+';b.classList.remove('pending-confirm')});
+ setGuideButton();
+ if(guideEnabled)speak('음성 안내를 켰어요. 메뉴의 더하기 버튼을 누르면 메뉴 이름을 확인하고, 한 번 더 누르면 장바구니에 담을게요.');
+ else {if('speechSynthesis'in window)window.speechSynthesis.cancel();status('음성 안내를 껐어요. 이제 버튼 소리와 화면 애니메이션으로 알려드려요.',false)}
+ });
 $('checkoutBtn').addEventListener('click',openCheckout);
 $('clearBtn').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(window.confirm(t().clearConfirm)){cart={};renderCart();status(t().cleared,false)}});
 document.querySelectorAll('.payment-option').forEach(b=>b.addEventListener('click',()=>{selectedPayment=b.dataset.pay;renderPayment()}));
