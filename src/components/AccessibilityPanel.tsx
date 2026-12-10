@@ -60,7 +60,7 @@ export default function AccessibilityPanel() {
   return (
     <div className="fixed left-3 bottom-3 z-[110]">
       {open && (
-        <section aria-label="접근성 설정" className="mb-3 w-[min(88vw,340px)] rounded-2xl border-2 border-wood bg-white p-4 text-wood shadow-2xl">
+        <section id="accessibility-settings" aria-label="접근성 설정" className="mb-3 w-[min(88vw,340px)] rounded-2xl border-2 border-wood bg-white p-4 text-wood shadow-2xl">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-lg font-black">접근성 설정</h2>
             <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-uiborder px-3 py-2 text-sm font-bold focus-visible:outline focus-visible:outline-4">닫기</button>
