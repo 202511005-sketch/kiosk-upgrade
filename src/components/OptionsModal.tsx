@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { MenuItem, SelectedOptions } from '../types';
 import { OPTION_PRICES } from '../data';
+import { Locale, menuName } from '../i18n';
 import KioskTooltip from './KioskTooltip';
 import { X, Check } from 'lucide-react';
 import { playSound } from '../utils/audio';
 
 interface OptionsModalProps {
+  locale?: Locale;
   isOpen: boolean;
   menuItem: MenuItem | null;
   onClose: () => void;
@@ -18,6 +20,7 @@ interface OptionsModalProps {
 }
 
 export default function OptionsModal({
+  locale = 'ko',
   isOpen,
   menuItem,
   onClose,
@@ -135,7 +138,7 @@ export default function OptionsModal({
         <div className="bg-cream p-5 flex items-center justify-between border-b-2 border-uiborder">
           <div className="flex items-center gap-2">
             <span className="text-2xl">{menuItem.emoji}</span>
-            <h3 className="text-lg font-black text-wood font-jua">{menuItem.name} 옵션 선택</h3>
+            <h3 className="text-lg font-black text-wood font-jua">{menuName(menuItem.id, locale, menuItem.name)} {locale === 'en' ? 'Options' : locale === 'ja' ? 'オプション選択' : locale === 'zh' ? '选项' : '옵션 선택'}</h3>
           </div>
           <button
             onClick={() => {
@@ -150,7 +153,7 @@ export default function OptionsModal({
 
         {missionDescription && (
           <div className="shrink-0 border-b-2 border-amber-200 bg-amber-50 px-4 py-3">
-            <p className="mb-1 text-[11px] font-black text-amber-800">🎯 지금 수행할 미션</p>
+            <p className="mb-1 text-[11px] font-black text-amber-800">🎯 {locale === 'en' ? 'Current mission' : locale === 'ja' ? '現在のミッション' : locale === 'zh' ? '当前任务' : '지금 수행할 미션'}</p>
             <p className="whitespace-pre-line text-xs font-bold leading-relaxed text-amber-900">{missionDescription}</p>
           </div>
         )}
@@ -162,7 +165,7 @@ export default function OptionsModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5 flex items-center gap-1">
-                  <span className="text-terracotta font-bold">*</span> 컵 온도 선택 (필수)
+                  <span className="text-terracotta font-bold">*</span> {locale === 'en' ? 'Temperature (Required)' : locale === 'ja' ? '温度（必須）' : locale === 'zh' ? '温度（必选）' : '컵 온도 선택 (필수)'}
                 </label>
                 {isTutorial && (
                   <KioskTooltip 
@@ -183,7 +186,7 @@ export default function OptionsModal({
                         : 'bg-white border-uiborder text-wood/60 hover:bg-cream'
                     }`}
                   >
-                    <span className="text-lg">🧊</span> 아이스 (+0원)
+                    <span className="text-lg">🧊</span> {locale === 'en' ? 'Iced (+₩0)' : locale === 'ja' ? 'アイス（+₩0）' : locale === 'zh' ? '冰（+₩0）' : '아이스 (+0원)'}
                     {temperature === 'ICE' && <Check size={16} className="text-white stroke-[3]" />}
                   </button>
                 )}
@@ -197,7 +200,7 @@ export default function OptionsModal({
                         : 'bg-white border-uiborder text-wood/60 hover:bg-cream'
                     }`}
                   >
-                    <span className="text-lg">🔥</span> 핫 (+0원)
+                    <span className="text-lg">🔥</span> {locale === 'en' ? 'Hot (+₩0)' : locale === 'ja' ? 'ホット（+₩0）' : locale === 'zh' ? '热（+₩0）' : '핫 (+0원)'}
                     {temperature === 'HOT' && <Check size={16} className="text-white stroke-[3]" />}
                   </button>
                 )}
@@ -209,7 +212,7 @@ export default function OptionsModal({
           {menuItem.allowedOptions.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5">추가 옵션 선택 (선택)</label>
+                <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5">{locale === 'en' ? 'Add-ons (Optional)' : locale === 'ja' ? '追加オプション（任意）' : locale === 'zh' ? '附加选项（可选）' : '추가 옵션 선택 (선택)'}</label>
                 {isTutorial && (
                   <KioskTooltip 
                     text="샷 추가(커피 진하게)나 시럽 추가(달콤하게) 등 내 입맛에 맞게 조절하는 추가 옵션이에요." 
@@ -234,7 +237,7 @@ export default function OptionsModal({
                         onChange={() => handleOptionToggle('shot')}
                         className="w-5 h-5 rounded accent-sage cursor-pointer"
                       />
-                      <span className="text-sm font-medium">☕ 샷 추가</span>
+                      <span className="text-sm font-medium">☕ {locale === 'en' ? 'Extra shot' : locale === 'ja' ? 'ショット追加' : locale === 'zh' ? '加浓缩咖啡' : '샷 추가'}</span>
                     </div>
                     <span className="text-xs font-bold text-white bg-terracotta px-2.5 py-0.5 rounded-full">
                       +500원
@@ -257,7 +260,7 @@ export default function OptionsModal({
                         onChange={() => handleOptionToggle('syrup')}
                         className="w-5 h-5 rounded accent-sage cursor-pointer"
                       />
-                      <span className="text-sm font-medium">🍯 시럽 추가</span>
+                      <span className="text-sm font-medium">🍯 {locale === 'en' ? 'Add syrup' : locale === 'ja' ? 'シロップ追加' : locale === 'zh' ? '加糖浆' : '시럽 추가'}</span>
                     </div>
                     <span className="text-xs font-bold text-white bg-terracotta px-2.5 py-0.5 rounded-full">
                       +300원
@@ -299,7 +302,7 @@ export default function OptionsModal({
               }}
               className="w-full py-3.5 bg-sage hover:bg-sage-hover text-white rounded-2xl font-bold transition-all shadow-md active:scale-98 cursor-pointer text-sm flex items-center justify-center gap-1.5 border border-sage/20"
             >
-              장바구니 담기 ({totalPrice.toLocaleString()}원)
+              장바구니 {locale === 'en' ? 'Add to cart' : locale === 'ja' ? 'カートに追加' : locale === 'zh' ? '加入购物车' : '담기'} ({totalPrice.toLocaleString()}원)
             </button>
             {isTutorial && (
               <div className="absolute -top-3 -right-3">
