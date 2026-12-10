@@ -31,6 +31,14 @@ export default function OptionsModal({
   const [temperature, setTemperature] = useState<'ICE' | 'HOT' | null>(null);
   const [options, setOptions] = useState<SelectedOptions>({ shot: false, syrup: false });
 
+  // Keep the page behind the options dialog from scrolling on mobile.
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isOpen]);
+
   // Reset states when modal opens for a new menu item
   useEffect(() => {
     if (menuItem) {
@@ -148,7 +156,7 @@ export default function OptionsModal({
         )}
 
         {/* Content */}
-        <div className="min-h-0 overflow-y-auto p-6 space-y-6">
+        <div className="min-h-0 overflow-y-auto overscroll-contain p-6 space-y-6">
           {/* 1. Temperature selection (Required) */}
           {menuItem.allowedTemperatures.length > 0 && (
             <div className="space-y-3">
