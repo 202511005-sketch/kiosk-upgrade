@@ -769,7 +769,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Top Level Audio and Return buttons */}
-      <div className="max-w-xl w-full px-4 flex items-center justify-between mb-2">
+      <div className="max-w-xl w-full px-4 flex items-center justify-between mb-2"><select aria-label="Language" value={locale} onChange={(event) => setLocale(event.target.value as Locale)} className="rounded-xl border border-gray-200 bg-white px-2 py-1.5 text-xs font-bold text-wood">{LOCALES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}</select>
         <div className="flex items-center gap-2">
           {gameMode !== 'HOME' && gameMode !== 'RESULT' && (
             <button
@@ -815,7 +815,7 @@ export default function App() {
             className="w-full bg-white border-4 border-uiborder rounded-[32px] p-6 sm:p-8 text-center shadow-xl space-y-6 flex flex-col items-center"
             id="home-screen"
           >
-            <div className="w-full flex justify-end"><label htmlFor="language-select" className="sr-only">Language</label><select id="language-select" value={locale} onChange={(event) => setLocale(event.target.value as Locale)} className="rounded-xl border-2 border-uiborder bg-white px-3 py-2 text-sm font-bold text-wood">{LOCALES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}</select></div>
+            
             {/* Title Badge */}
             <div className="inline-block px-3.5 py-1.5 bg-cream border border-uiborder text-wood text-[10px] font-black rounded-full uppercase tracking-widest">
               Cafe Kiosk Master
