@@ -428,6 +428,7 @@ export default function VoiceAccessibility(props: Props) {
   return (
     <>
       <button
+        autoFocus
         type="button"
         onClick={toggle}
         aria-pressed={enabled}
