@@ -24,7 +24,7 @@ import {
 
 import { MenuItem, CartItem, Mission, GameMode, SelectedOptions, KioskStep } from './types';
 import { MENU_ITEMS, OPTION_PRICES, generateRandomMission } from './data';
-import { Locale, LOCALES, t } from './i18n';
+import { Locale, LOCALES, t, menuName, categoryName, diningLabel } from './i18n';
 import { playSound, setMuteState, getMuteState } from './utils/audio';
 
 import OptionsModal from './components/OptionsModal';
@@ -950,7 +950,7 @@ export default function App() {
                                 🍽️
                               </div>
                               <div>
-                                <div className={`text-lg font-extrabold font-jua ${(isEatInActive || isEatInTarget) ? 'text-white' : 'text-wood'}`}>먹고 가기</div>
+                                <div className={`text-lg font-extrabold font-jua ${(isEatInActive || isEatInTarget) ? 'text-white' : 'text-wood'}`}>{diningLabel('EAT_IN', locale)}</div>
                                 <div className={`text-xs font-semibold ${(isEatInActive || isEatInTarget) ? 'text-white/80' : 'text-wood-light'}`}>매장 컵 또는 머그잔 이용</div>
                               </div>
                               {isEatInTarget && (
@@ -989,7 +989,7 @@ export default function App() {
                                 🛍️
                               </div>
                               <div>
-                                <div className={`text-lg font-extrabold font-jua ${(isTakeOutActive || isTakeOutTarget) ? 'text-white' : 'text-wood'}`}>포장하기</div>
+                                <div className={`text-lg font-extrabold font-jua ${(isTakeOutActive || isTakeOutTarget) ? 'text-white' : 'text-wood'}`}>{diningLabel('TAKE_OUT', locale)}</div>
                                 <div className={`text-xs font-semibold ${(isTakeOutActive || isTakeOutTarget) ? 'text-white/80' : 'text-wood-light'}`}>일회용 컵 및 친환경 비닐 캐리어팩</div>
                               </div>
                               {isTakeOutTarget && (
@@ -1062,7 +1062,7 @@ export default function App() {
                             : 'text-wood-light border-transparent hover:text-wood hover:bg-cream/40'
                         }`}
                       >
-                        ☕ 커피
+                        ☕ {categoryName('coffee', locale)}
                       </button>
                       <button
                         type="button"
@@ -1076,7 +1076,7 @@ export default function App() {
                             : 'text-wood-light border-transparent hover:text-wood hover:bg-cream/40'
                         }`}
                       >
-                        🍹 에이드&티
+                        🍹 {categoryName('ade_tea', locale)}
                       </button>
                       <button
                         type="button"
@@ -1090,7 +1090,7 @@ export default function App() {
                             : 'text-wood-light border-transparent hover:text-wood hover:bg-cream/40'
                         }`}
                       >
-                        🍰 디저트
+                        🍰 {categoryName('dessert', locale)}
                       </button>
 
                       {gameMode === 'TUTORIAL' && (
@@ -1122,7 +1122,7 @@ export default function App() {
                               </div>
                               <div className="space-y-1">
                                 <h4 className="text-xs font-black font-sans leading-tight">
-                                  {item.name}
+                                  {menuName(item.id, locale, item.name)}
                                 </h4>
                                 <p className="text-xs font-bold text-terracotta font-mono">
                                   {item.price.toLocaleString()}원
@@ -1204,7 +1204,7 @@ export default function App() {
                               <div key={item.id} className="flex items-center justify-between text-xs p-2 rounded-lg bg-white border border-uiborder/60 shadow-sm">
                                 <div className="flex-1 pr-2">
                                   <div className="font-extrabold text-wood leading-tight">
-                                    {item.menuItem.emoji} {item.menuItem.name}
+                                    {item.menuItem.emoji} {menuName(item.menuItem.id, locale, item.menuItem.name)}
                                   </div>
                                   {extraLabel && (
                                     <div className="text-[9px] text-wood-light font-bold">
