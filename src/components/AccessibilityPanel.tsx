@@ -30,12 +30,10 @@ export default function AccessibilityPanel() {
   }, [preferences]);
 
   const update = (key: keyof Preferences) => {
-    setPreferences(current => {
-      const next = { ...current, [key]: !current[key] };
-      const labels = { largeText: '큰 글씨', highContrast: '고대비', reducedMotion: '움직임 줄이기' };
-      setAnnouncement(labels[key] + (next[key] ? ' 기능을 켰어요.' : ' 기능을 껐어요.'));
-      return next;
-    });
+    const next = { ...preferences, [key]: !preferences[key] };
+    const labels = { largeText: '큰 글씨', highContrast: '고대비', reducedMotion: '움직임 줄이기' };
+    setPreferences(next);
+    setAnnouncement(labels[key] + (next[key] ? ' 기능을 켰어요.' : ' 기능을 껐어요.'));
   };
 
   const readHelp = () => {
