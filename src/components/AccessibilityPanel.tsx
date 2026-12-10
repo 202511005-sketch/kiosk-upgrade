@@ -56,7 +56,7 @@ export default function AccessibilityPanel() {
   };
 
   return (
-    <div className="fixed left-3 bottom-3 z-[110]">
+    <div className="fixed left-3 bottom-3 z-40">
       {open && (
         <section id="accessibility-settings" aria-label="접근성 설정" className="mb-3 w-[min(88vw,340px)] rounded-2xl border-2 border-wood bg-white p-4 text-wood shadow-2xl">
           <div className="mb-3 flex items-center justify-between gap-2">
