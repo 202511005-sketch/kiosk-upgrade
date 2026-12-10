@@ -15,7 +15,7 @@ button,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,select:focus-visible{outline:4px solid #e6a15e;outline-offset:3px}
 .app{max-width:1600px;margin:0 auto;min-height:100vh;padding:0 34px 32px}
-.topbar{height:92px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:22px}
+.voice-first{width:100%;margin:12px 0 0;min-height:58px;border:2px solid var(--green);border-radius:15px;background:#e8f0e9;color:var(--green);font-weight:900;text-align:left;padding:10px 18px;font-size:16px}.voice-first span{display:block;font-size:11px;font-weight:600;margin-top:3px;color:#52695b}.voice-first:focus-visible{outline:4px solid #e6a15e;outline-offset:3px}.topbar{height:92px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:22px}
 .brand{display:flex;align-items:center;gap:13px;min-width:220px}
 .brand-mark{width:46px;height:46px;background:var(--green);color:#fff;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 15px #214c3c28}
 .brand-copy{line-height:1.1}.brand-copy strong{display:block;font-family:Georgia,serif;font-size:23px;letter-spacing:-.04em}.brand-copy span{font-size:10px;letter-spacing:.19em;color:var(--muted);font-weight:800;display:block;margin-top:6px}
@@ -138,6 +138,7 @@ button:focus-visible,select:focus-visible{outline:4px solid #e6a15e;outline-offs
 </head>
 <body>
 <div class="app" id="app">
+<button class="voice-first" id="voiceStartTop" type="button">🎙 음성 주문 바로 시작 <span>화면을 찾지 않아도 이 버튼부터 접근할 수 있어요</span></button>
 <header class="topbar">
   <div class="brand"><div class="brand-mark" aria-hidden="true">M</div><div class="brand-copy"><strong>MOMENT</strong><span>COFFEE & EVERYDAY</span></div></div>
   <div class="top-center"><i class="open-dot"></i><span id="openText">지금 주문할 수 있어요</span><span>·</span><span id="pickupText">매장 식사 / 포장</span></div>
@@ -207,19 +208,19 @@ let lang='ko-KR',category=-1,cart={},selectedPayment='card',recognition=null,isL
 const t=()=>translations[lang];
 const money=n=>new Intl.NumberFormat(lang==='en-US'?'en-US':lang==='ja-JP'?'ja-JP':'ko-KR').format(n)+(lang==='en-US'?' KRW':lang==='ja-JP'?'円':lang==='zh-CN'?'₩':'원');
 const itemName=i=>t().products[i][0];
-function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;utterance.rate=.92;window.speechSynthesis.speak(utterance)}
+function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=lang;utterance.rate=lang==='ko-KR'?.86:.9;utterance.pitch=1;const voices=window.speechSynthesis.getVoices();const matching=voices.filter(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0]));const preferred=matching.find(v=>/google|microsoft|yuna|sunhi|sora|kyoko|tingting/i.test(v.name))||matching.find(v=>v.localService)||matching[0];if(preferred)utterance.voice=preferred;window.speechSynthesis.speak(utterance)}
 function status(text,announce){$('liveStatus').textContent=text;if(announce)speak(text)}
 function applyLanguage(){
  const x=t();document.documentElement.lang=lang;
  const pairs={openText:'open',pickupText:'pickup',heroEyebrow:'eyebrow',welcome:'welcome',welcomeSub:'welcomeSub',heroTag:'heroTag',menuKicker:'kicker',menuTitle:'menuTitle',menuSub:'menuSub',orderTitle:'order',orderHint:'orderHint',totalLabel:'total',checkoutBtn:'checkout',clearBtn:'clear',assistTitle:'assistTitle',assistSub:'assistSub',repeatBtn:'repeat',footerLeft:'footerLeft',footerRight:'footerRight',payKicker:'payKicker',checkoutHeading:'checkoutHeading',paySub:'paySub',paymentLabel:'paymentLabel',cardTitle:'card',cardSub:'cardSub',simpleTitle:'simple',simpleSub:'simpleSub',demoNote:'demo',payTotalLabel:'payTotal',cancelPay:'back',confirmPay:'pay',completeKicker:'completeKicker',completeHeading:'complete',completeSub:'completeSub',ticketLabel:'ticket',newOrder:'newOrder'};
  Object.keys(pairs).forEach(id=>$(id).textContent=x[pairs[id]]);
- $('contrastBtn').textContent=x.high;$('textBtn').textContent=x.large;$('voiceBtn').textContent=isListening?x.stop:x.voice;
+ $('contrastBtn').textContent=x.high;$('textBtn').textContent=x.large;$('voiceBtn').textContent=isListening?x.stop:x.voice;$('voiceStartTop').textContent=isListening?'⏹ 음성 주문 듣기 중지':'🎙 음성 주문 바로 시작';
  renderCategories();renderProducts();renderCart();renderPayment();
 }
 function renderCategories(){
  const c=$('categories');c.innerHTML='';
- const names=t().cats;
- names.forEach((name,index)=>{const b=document.createElement('button');b.type='button';b.className='category'+(category===index-1?' active':'');b.textContent=name;b.setAttribute('aria-pressed',String(category===index-1));b.onclick=()=>{category=index-1;renderCategories();renderProducts()};c.append(b)});
+ const names=t().cats;const values=[-1,0,1,2];
+ names.forEach((name,index)=>{const value=values[index];const b=document.createElement('button');b.type='button';b.className='category'+(category===value?' active':'');b.textContent=name;b.setAttribute('aria-pressed',String(category===value));b.onclick=()=>{category=value;renderCategories();renderProducts();$('menuTitle').focus?.()};c.append(b)});
 }
 function renderProducts(){
  const x=t(),list=$('products');list.innerHTML='';
@@ -237,7 +238,7 @@ function renderProducts(){
   const desc=document.createElement('p');desc.className='product-desc';desc.textContent=x.products[it.id][1];
   const bottom=document.createElement('div');bottom.className='product-bottom';
   const price=document.createElement('span');price.className='price';price.textContent=money(it.price);
-  const add=document.createElement('button');add.type='button';add.className='add-btn';add.textContent='+';add.setAttribute('aria-label',x.add+' '+itemName(it.id));add.onclick=()=>changeQty(it.id,1);
+  const add=document.createElement('button');add.type='button';add.className='add-btn';add.textContent='+';add.setAttribute('aria-label',x.add+' '+itemName(it.id)+' '+money(it.price));add.onclick=()=>changeQty(it.id,1);
   bottom.append(price,add);info.append(row,desc,bottom);card.append(photo,info);list.append(card);
  });
 }
@@ -256,8 +257,8 @@ function voiceOrder(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){status(t().notSupported,true);return}
  if(isListening){try{recognition.stop()}catch(e){}isListening=false;$('voiceBtn').textContent=t().voice;return}
- recognition=new SR();recognition.lang=lang;recognition.interimResults=false;recognition.maxAlternatives=2;
- recognition.onstart=()=>{isListening=true;$('voiceBtn').textContent=t().stop;status(t().listening,true)};
+ recognition=new SR();recognition.lang=lang;recognition.interimResults=false;recognition.maxAlternatives=3;recognition.continuous=false;
+ recognition.onstart=()=>{isListening=true;$('voiceBtn').textContent=t().stop;$('voiceStartTop').textContent='⏹ 음성 주문 듣기 중지';status(t().listening,true)};
  recognition.onresult=e=>{
   const spoken=e.results[0][0].transcript.toLowerCase();
   const match=items.map(it=>({id:it.id,alias:it.aliases.find(a=>spoken.includes(a.toLowerCase()))})).filter(x=>x.alias).sort((a,b)=>b.alias.length-a.alias.length)[0];
@@ -265,13 +266,15 @@ function voiceOrder(){
   else status(t().notHeard,true);
  };
  recognition.onerror=()=>status(t().notHeard,true);
- recognition.onend=()=>{isListening=false;$('voiceBtn').textContent=t().voice};
+ recognition.onend=()=>{isListening=false;$('voiceBtn').textContent=t().voice;$('voiceStartTop').textContent='🎙 음성 주문 바로 시작'};
  try{recognition.start()}catch(err){status(t().notSupported,true)}
 }
 $('lang').addEventListener('change',e=>{lang=e.target.value;if(isListening&&recognition){try{recognition.stop()}catch(err){}}isListening=false;applyLanguage();speak(t().welcome)});
+if('speechSynthesis'in window){window.speechSynthesis.onvoiceschanged=()=>{};}
 $('contrastBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('high-contrast');$('contrastBtn').setAttribute('aria-pressed',String(on))});
 $('textBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('large-text');$('textBtn').setAttribute('aria-pressed',String(on))});
 $('voiceBtn').addEventListener('click',voiceOrder);
+$('voiceStartTop').addEventListener('click',voiceOrder);
 $('repeatBtn').addEventListener('click',()=>speak(t().welcome+' '+t().menuSub+' '+t().assistSub));
 $('checkoutBtn').addEventListener('click',openCheckout);
 $('clearBtn').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(window.confirm(t().clearConfirm)){cart={};renderCart();status(t().cleared,false)}});
