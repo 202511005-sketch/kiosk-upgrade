@@ -11,6 +11,7 @@ interface OptionsModalProps {
   onClose: () => void;
   onConfirm: (temperature: 'ICE' | 'HOT' | null, options: SelectedOptions) => void;
   isTutorial: boolean;
+  missionDescription?: string;
   voiceEnabled?: boolean;
   voiceCommand?: { id: number; text: string } | null;
   onVoiceFeedback?: (message: string) => void;
@@ -22,6 +23,7 @@ export default function OptionsModal({
   onClose,
   onConfirm,
   isTutorial,
+  missionDescription,
   voiceEnabled = false,
   voiceCommand = null,
   onVoiceFeedback,
@@ -120,7 +122,7 @@ export default function OptionsModal({
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-fade-in">
-      <div className="bg-white rounded-[32px] overflow-hidden shadow-2xl border-4 border-uiborder max-w-sm w-full animate-scale-up">
+      <div className="bg-white rounded-[32px] overflow-hidden shadow-2xl border-4 border-uiborder max-w-sm w-full max-h-[90dvh] flex flex-col animate-scale-up">
         {/* Header */}
         <div className="bg-cream p-5 flex items-center justify-between border-b-2 border-uiborder">
           <div className="flex items-center gap-2">
@@ -138,8 +140,15 @@ export default function OptionsModal({
           </button>
         </div>
 
+        {missionDescription && (
+          <div className="shrink-0 border-b-2 border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="mb-1 text-[11px] font-black text-amber-800">🎯 지금 수행할 미션</p>
+            <p className="whitespace-pre-line text-xs font-bold leading-relaxed text-amber-900">{missionDescription}</p>
+          </div>
+        )}
+
         {/* Content */}
-        <div className="p-6 space-y-6">
+        <div className="min-h-0 overflow-y-auto p-6 space-y-6">
           {/* 1. Temperature selection (Required) */}
           {menuItem.allowedTemperatures.length > 0 && (
             <div className="space-y-3">
