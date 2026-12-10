@@ -79,6 +79,13 @@ export default function App() {
   const voiceCommandCounterRef = useRef<number>(0);
   const voiceQuantityRef = useRef<number>(1);
   const voiceApiRef = useRef<{ speak: (message: string) => void; stop: () => void } | null>(null);
+  const paymentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearPaymentTimer = () => {
+    if (paymentTimerRef.current) {
+      clearTimeout(paymentTimerRef.current);
+      paymentTimerRef.current = null;
+    }
+  };
 
   // Payment Simulation (Step 5)
   const [isPaymentLoading, setIsPaymentLoading] = useState<boolean>(false);
@@ -99,14 +106,19 @@ export default function App() {
 
   // Load Best Score from LocalStorage
   useEffect(() => {
-    const savedBest = localStorage.getItem('kiosk_master_best_score');
-    if (savedBest) {
-      setBestScore(parseInt(savedBest, 10));
+    try {
+      const savedBest = window.localStorage.getItem('kiosk_master_best_score');
+      const parsedBest = Number(savedBest);
+      if (savedBest !== null && Number.isFinite(parsedBest) && parsedBest >= 0) setBestScore(parsedBest);
+    } catch {
+      // Storage may be unavailable in private or restricted browsing modes.
     }
     
     // Default mute state
     setMuted(getMuteState());
   }, []);
+
+  useEffect(() => () => clearPaymentTimer(), []);
 
   // Timer for Step 5 Countdown
   useEffect(() => {
@@ -155,6 +167,12 @@ export default function App() {
   // Start Tutorial Mode
   const startTutorial = () => {
     playSound('popup');
+    clearPaymentTimer();
+    setSelectedOptionItem(null);
+    setVoiceOptionCommand(null);
+    setShowCartWarning(false);
+    setShowMembershipPopup(false);
+    setShowKeypad(false);
     const mission = generateRandomMission('EASY');
     setCurrentMission(mission);
     setGameDifficulty('EASY');
@@ -178,6 +196,12 @@ export default function App() {
   // Start Real Game Mode
   const startRealGame = (difficulty?: 'EASY' | 'HARD') => {
     playSound('popup');
+    clearPaymentTimer();
+    setSelectedOptionItem(null);
+    setVoiceOptionCommand(null);
+    setShowCartWarning(false);
+    setShowMembershipPopup(false);
+    setShowKeypad(false);
     const selectedDiff = difficulty || gameDifficulty;
     setGameDifficulty(selectedDiff);
     const mission = generateRandomMission(selectedDiff);
@@ -201,6 +225,12 @@ export default function App() {
   // Start Free Practice Mode
   const startPractice = () => {
     playSound('popup');
+    clearPaymentTimer();
+    setSelectedOptionItem(null);
+    setVoiceOptionCommand(null);
+    setShowCartWarning(false);
+    setShowMembershipPopup(false);
+    setShowKeypad(false);
     setGameMode('PRACTICE');
     setCurrentMission(null);
     setScore(0);
@@ -221,9 +251,21 @@ export default function App() {
   // Exit Game back to Home
   const exitToHome = () => {
     playSound('click');
+    clearPaymentTimer();
+    voiceApiRef.current?.stop();
     setGameMode('HOME');
     setCart([]);
     setDiningType(null);
+    setSelectedOptionItem(null);
+    setVoiceOptionCommand(null);
+    setShowDifficultyPopup(false);
+    setShowCartWarning(false);
+    setShowMembershipPopup(false);
+    setShowKeypad(false);
+    setShowTutorialSuccess(false);
+    setShowTutorialFailure(false);
+    setIsPaymentLoading(false);
+    setPaymentCompleted(false);
   };
 
   // Step 1: Select Dining Type
@@ -261,22 +303,6 @@ export default function App() {
   const handleSelectMenuItem = (item: MenuItem, e: React.MouseEvent) => {
     playSound('click');
     
-    if (currentMission) {
-      const isCorrectItem = item.id === currentMission.menuItem.id;
-      const nextSteps = [...completedSteps];
-      
-      // If correct menu item click, reward Step 2 points immediately
-      if (isCorrectItem) {
-        nextSteps[1] = true;
-        setCompletedSteps(nextSteps);
-        
-        if (gameMode === 'GAME' && !completedSteps[1]) {
-          triggerScoreBurst('+10', e.clientX, e.clientY);
-          playSound('success');
-        }
-      }
-    }
-
     // Check if Dessert (No options pop-up)
     if (item.category === 'dessert') {
       // Immediately add to cart (since no temperature or options)
@@ -314,19 +340,6 @@ export default function App() {
 
     voiceApiRef.current?.speak(item.name + '를 장바구니에 담았어요.');
 
-    // Award Step 3 score immediately for desserts as well, since there's no options to configure!
-    if (currentMission && item.id === currentMission.menuItem.id) {
-      const nextSteps = [...completedSteps];
-      nextSteps[2] = true; // Auto success for Step 3 since it has no options!
-      setCompletedSteps(nextSteps);
-
-      if (gameMode === 'GAME' && !completedSteps[2]) {
-        setTimeout(() => {
-          triggerScoreBurst('+10', window.innerWidth / 2, window.innerHeight / 2);
-          playSound('success');
-        }, 300);
-      }
-    }
   };
 
   // Step 3 Option Modal Confirmed
@@ -357,22 +370,6 @@ export default function App() {
       }
     });
 
-    // Check if the configured options match the mission
-    if (currentMission && selectedOptionItem.id === currentMission.menuItem.id) {
-      const isTempCorrect = temp === currentMission.temperature;
-      const isShotCorrect = opts.shot === currentMission.options.shot;
-      const isSyrupCorrect = opts.syrup === currentMission.options.syrup;
-
-      const isPerfectOptions = isTempCorrect && isShotCorrect && isSyrupCorrect;
-      const nextSteps = [...completedSteps];
-      nextSteps[2] = isPerfectOptions;
-      setCompletedSteps(nextSteps);
-
-      if (isPerfectOptions && gameMode === 'GAME' && !completedSteps[2]) {
-        triggerScoreBurst('+10');
-        playSound('success');
-      }
-    }
 
     voiceApiRef.current?.speak(selectedOptionItem.name + '를 장바구니에 담았어요.');
     setVoiceOptionCommand(null);
@@ -469,8 +466,8 @@ export default function App() {
       }
     }
 
-    // Warn the user in GAME mode if their cart doesn't match the mission
-    if (!isMatch && gameMode === 'GAME') {
+    // Warn in tutorial and game modes so the order can be corrected before continuing.
+    if (!isMatch && gameMode !== 'PRACTICE') {
       playSound('fail');
       setShowCartWarning(true);
     } else {
@@ -510,7 +507,7 @@ export default function App() {
     nextSteps[2] = isCorrect;
     setCompletedSteps(nextSteps);
 
-    if (isCorrect && gameMode === 'GAME') {
+    if (isCorrect && gameMode === 'GAME' && !completedSteps[2]) {
       triggerScoreBurst('+10');
       playSound('success');
     }
@@ -570,7 +567,7 @@ export default function App() {
     nextSteps[3] = isCorrect;
     setCompletedSteps(nextSteps);
 
-    if (isCorrect && gameMode === 'GAME') {
+    if (isCorrect && gameMode === 'GAME' && !completedSteps[3]) {
       triggerScoreBurst('+10');
       playSound('success');
     }
@@ -590,7 +587,8 @@ export default function App() {
     setIsPaymentLoading(true);
 
     // 2.5-second cash counting delay
-    setTimeout(() => {
+    paymentTimerRef.current = setTimeout(() => {
+      paymentTimerRef.current = null;
       setIsPaymentLoading(false);
       setPaymentCompleted(true);
       setWaitingNumber(Math.floor(Math.random() * 900) + 100);
@@ -616,7 +614,8 @@ export default function App() {
     setIsPaymentLoading(true);
 
     // 2-second scan beam delay
-    setTimeout(() => {
+    paymentTimerRef.current = setTimeout(() => {
+      paymentTimerRef.current = null;
       setIsPaymentLoading(false);
       setPaymentCompleted(true);
       setWaitingNumber(Math.floor(Math.random() * 900) + 100);
@@ -643,7 +642,8 @@ export default function App() {
     setIsPaymentLoading(true);
 
     // 3-second credit card loading spinner
-    setTimeout(() => {
+    paymentTimerRef.current = setTimeout(() => {
+      paymentTimerRef.current = null;
       setIsPaymentLoading(false);
       setPaymentCompleted(true);
       setWaitingNumber(Math.floor(Math.random() * 900) + 100); // 100~999 random number
@@ -665,8 +665,8 @@ export default function App() {
   // Game completion transition to RESULTS
   const handleGameCompletion = () => {
     if (gameMode === 'TUTORIAL') {
-      // Check if they won (did the final cart match the mission?)
-      const isPerfectWin = checkCartMatchesMission();
+      // Tutorial success requires every stage and the final cart to match the mission.
+      const isPerfectWin = checkCartMatchesMission() && completedSteps.every(Boolean);
       if (isPerfectWin) {
         playSound('complete');
         setShowTutorialSuccess(true);
@@ -681,7 +681,7 @@ export default function App() {
 
       // Check for High Score
       if (finalScore > bestScore) {
-        localStorage.setItem('kiosk_master_best_score', finalScore.toString());
+        try { window.localStorage.setItem('kiosk_master_best_score', finalScore.toString()); } catch {}
         setBestScore(finalScore);
       }
       
@@ -890,7 +890,8 @@ export default function App() {
             {/* Tips footer */}
             <p className="text-[11px] text-wood-light leading-normal">
               * 카페 사장님의 특이한 음료 주문 지령을 받아 신속 정확하게 주문해 보세요.<br />
-              * 본게임에서는 단계별 주문 정확도에 따라 10점씩 점수가 쌓입니다!
+              * 본게임에서는 단계별 주문 정확도에 따라 10점씩 점수가 쌓입니다!<br />
+              * 학습용 시뮬레이션으로 실제 결제나 멤버십 적립은 진행되지 않습니다.
             </p>
           </motion.div>
         )}
@@ -1488,7 +1489,7 @@ export default function App() {
                                selectedPaymentMethod === 'CASH' ? '지폐 인식 및 계수 중...' : '바코드 데이터 조회 중...'}
                             </p>
                             <p className="text-xs text-wood-light font-bold font-mono">
-                              서버 통신 및 승인 대기 중
+                              결제 과정을 체험용으로 처리하고 있어요.
                             </p>
                           </div>
                         </div>
@@ -1901,7 +1902,9 @@ export default function App() {
               <h3 className="text-lg font-bold text-wood font-jua">장바구니 미정합 경고</h3>
               <p className="text-xs text-wood-light leading-normal px-2 font-bold">
                 앗! 현재 장바구니에 담긴 내역이 <strong>오늘의 미션과 다릅니다.</strong><br />
-                이대로 결제를 진행하면 4단계 점수를 획득할 수 없으며 최종 결과 점수가 깎이게 됩니다!
+                {gameMode === 'TUTORIAL'
+                  ? '뒤로 가서 메뉴, 옵션, 수량을 수정한 뒤 다시 결제를 눌러 주세요.'
+                  : '이대로 결제를 진행하면 메뉴 주문 단계 점수를 획득할 수 없어요.'}
               </p>
             </div>
 
@@ -2098,7 +2101,7 @@ export default function App() {
                 <div className="text-center">
                   <h3 className="text-lg font-bold text-wood font-jua">멤버십 적립 번호 입력</h3>
                   <p className="text-[10px] text-wood-light font-semibold font-sans">
-                    휴대폰 번호를 정확하게 터치해 주세요.
+                    실제 전화번호 대신 임의의 연습용 번호를 입력해 주세요.
                   </p>
                 </div>
 
