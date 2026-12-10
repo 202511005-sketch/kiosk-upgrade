@@ -7,3 +7,22 @@ ja:{title:'キオスクマスター',subtitle:'さまざまなオプションを
 zh:{title:'自助点餐机大师',subtitle:'掌握各种选项，成为点餐机高手！',best:'最高纪录',bestScore:'我的最佳分数',tutorial:'💡 新手教程',game:'🎮 开始挑战',practice:'✨ 自由练习',tutorialMode:'教程',practiceMode:'自由练习',gameMode:'实战挑战',easy:'简单',hard:'困难',progress:'步已完成',showMission:'查看任务',hideMission:'收起任务',practiceGuide:'自由选择菜单，练习完整的点餐和结账流程！',mission:'今日任务',orderProgress:'点餐进度',steps:['用餐方式','购物车','会员积分','支付方式','完成支付']}
 } as const;
 export function t(locale:Locale,key:keyof typeof messages.ko):any{return messages[locale][key];}
+
+export function menuName(id:string,locale:Locale,fallback:string):string {
+ const names:Record<string,Partial<Record<Locale,string>>> = {
+ americano:{en:'Americano',ja:'アメリカーノ',zh:'美式咖啡'},caffelatte:{en:'Cafe Latte',ja:'カフェラテ',zh:'拿铁'},vanillalatte:{en:'Vanilla Latte',ja:'バニララテ',zh:'香草拿铁'},
+ lemonade:{en:'Lemonade',ja:'レモネード',zh:'柠檬汽水'},icedtea:{en:'Peach Iced Tea',ja:'ピーチアイスティー',zh:'蜜桃冰茶'},cappuccino:{en:'Cappuccino',ja:'カプチーノ',zh:'卡布奇诺'},
+ caramel_macchiato:{en:'Caramel Macchiato',ja:'キャラメルマキアート',zh:'焦糖玛奇朵'},cold_brew:{en:'Cold Brew',ja:'コールドブリュー',zh:'冷萃咖啡'},grapefruit_ade:{en:'Grapefruit Ade',ja:'グレープフルーツエード',zh:'西柚气泡饮'},
+ green_grape_ade:{en:'Green Grape Ade',ja:'マスカットエード',zh:'青提气泡饮'},earl_grey:{en:'Earl Grey Tea',ja:'アールグレイティー',zh:'伯爵茶'},chocolate_cake:{en:'Chocolate Cake',ja:'チョコレートケーキ',zh:'巧克力蛋糕'},
+ croffle:{en:'Plain Croffle',ja:'プレーンクロッフル',zh:'原味可颂华夫'},cheesecake:{en:'New York Cheesecake',ja:'ニューヨークチーズケーキ',zh:'纽约芝士蛋糕'},matcha_roll:{en:'Matcha Roll Cake',ja:'抹茶ロールケーキ',zh:'抹茶蛋糕卷'}
+ };
+ return names[id]?.[locale] || fallback;
+}
+export function categoryName(category:'coffee'|'ade_tea'|'dessert',locale:Locale):string {
+ const labels={ko:{coffee:'커피',ade_tea:'에이드&티',dessert:'디저트'},en:{coffee:'Coffee',ade_tea:'Ade & Tea',dessert:'Desserts'},ja:{coffee:'コーヒー',ade_tea:'エード・お茶',dessert:'デザート'},zh:{coffee:'咖啡',ade_tea:'果味饮料和茶',dessert:'甜点'}};
+ return labels[locale][category];
+}
+export function diningLabel(type:'EAT_IN'|'TAKE_OUT',locale:Locale):string {
+ const labels={ko:{EAT_IN:'먹고 가기',TAKE_OUT:'포장하기'},en:{EAT_IN:'Dine in',TAKE_OUT:'Take out'},ja:{EAT_IN:'店内で飲食',TAKE_OUT:'お持ち帰り'},zh:{EAT_IN:'店内用餐',TAKE_OUT:'外带'}};
+ return labels[locale][type];
+}
