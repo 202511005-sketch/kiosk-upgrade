@@ -1,0 +1,441 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { CartItem, Category, GameMode, KioskStep, MenuItem, Mission } from '../types';
+import { MENU_ITEMS } from '../data';
+
+type PaymentMethod = 'CASH' | 'CARD' | 'POINT';
+
+interface VoiceSnapshot {
+  gameMode: GameMode;
+  currentMission: Mission | null;
+  kioskStep: KioskStep;
+  selectedCategory: Category;
+  selectedOptionItem: MenuItem | null;
+  cart: CartItem[];
+  totalCartPrice: number;
+  showDifficultyPopup: boolean;
+  showCartWarning: boolean;
+  showMembershipPopup: boolean;
+  showKeypad: boolean;
+  membershipPhone: string;
+  paymentCompleted: boolean;
+  waitingNumber: number;
+  isPaymentLoading: boolean;
+  selectedPaymentMethod: PaymentMethod | null;
+}
+
+interface VoiceApi {
+  speak: (message: string) => void;
+  stop: () => void;
+}
+
+interface Props {
+  snapshot: VoiceSnapshot;
+  apiRef: React.MutableRefObject<VoiceApi | null>;
+  onStartTutorial: () => void;
+  onStartPractice: () => void;
+  onStartRealGame: (difficulty: 'EASY' | 'HARD') => void;
+  onSetDifficultyPopup: (value: boolean) => void;
+  onSelectDining: (type: 'EAT_IN' | 'TAKE_OUT', event: any) => void;
+  onSelectMenuItem: (item: MenuItem, event: any) => void;
+  onSetSelectedCategory: (category: Category) => void;
+  onPaymentInitiate: () => void;
+  onForcePay: () => void;
+  onSetCartWarning: (value: boolean) => void;
+  onMembershipChoice: (accumulate: boolean) => void;
+  onSetKeypad: (value: boolean) => void;
+  onSetMembershipPhone: (value: string) => void;
+  onPaymentMethod: (method: PaymentMethod) => void;
+  onInsertCash: () => void;
+  onScanBarcode: () => void;
+  onInsertCard: () => void;
+  onExitToHome: () => void;
+  onOptionCommand: (text: string) => void;
+}
+
+export default function VoiceAccessibility(props: Props) {
+  const { snapshot, apiRef } = props;
+  const [enabled, setEnabled] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [statusText, setStatusText] = useState('');
+  const sessionRef = useRef(false);
+  const speakingRef = useRef(false);
+  const recognitionRef = useRef<any>(null);
+  const startedRef = useRef(false);
+  const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const commandRef = useRef<(text: string) => void>(() => {});
+  const skipNextAnnouncementRef = useRef(false);
+
+  const speak = (message: string) => {
+    setStatusText(message);
+    if (!sessionRef.current) return;
+
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      window.setTimeout(startRecognition, 250);
+      return;
+    }
+
+    speakingRef.current = true;
+    try { recognitionRef.current?.stop(); } catch {}
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = 'ko-KR';
+    utterance.rate = 0.94;
+    utterance.pitch = 1;
+
+    const resume = () => {
+      speakingRef.current = false;
+      if (sessionRef.current) window.setTimeout(startRecognition, 350);
+    };
+    utterance.onend = resume;
+    utterance.onerror = resume;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stop = () => {
+    sessionRef.current = false;
+    speakingRef.current = false;
+    startedRef.current = false;
+    if (watchdogRef.current) clearTimeout(watchdogRef.current);
+    try { recognitionRef.current?.stop(); } catch {}
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setEnabled(false);
+    setListening(false);
+    setStatusText('음성 주문을 종료했습니다.');
+  };
+
+  const startRecognition = () => {
+    if (!sessionRef.current || speakingRef.current) return;
+
+    const browserWindow = window as any;
+    const Recognition = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      sessionRef.current = false;
+      setEnabled(false);
+      setListening(false);
+      setStatusText('이 브라우저는 음성 인식을 지원하지 않습니다. Safari 또는 Chrome에서 페이지를 열어 주세요.');
+      return;
+    }
+
+    try {
+      const recognition = new Recognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => {
+        startedRef.current = true;
+        if (watchdogRef.current) clearTimeout(watchdogRef.current);
+        setListening(true);
+        setStatusText('듣고 있어요. 말씀해 주세요.');
+      };
+      recognition.onresult = (event: any) => {
+        const transcript = event.results?.[0]?.[0]?.transcript;
+        if (transcript) commandRef.current(transcript);
+      };
+      recognition.onerror = (event: any) => {
+        setListening(false);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+          sessionRef.current = false;
+          setEnabled(false);
+          setStatusText('마이크 권한을 사용할 수 없습니다. 브라우저의 마이크 권한을 확인해 주세요.');
+        } else if (event.error === 'network') {
+          setStatusText('음성 인식 연결이 끊겼어요. 다시 시도해 주세요.');
+        }
+      };
+      recognition.onend = () => {
+        setListening(false);
+        if (sessionRef.current && !speakingRef.current) window.setTimeout(startRecognition, 450);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+
+      if (watchdogRef.current) clearTimeout(watchdogRef.current);
+      watchdogRef.current = setTimeout(() => {
+        if (sessionRef.current && !speakingRef.current && !startedRef.current) {
+          sessionRef.current = false;
+          setEnabled(false);
+          setListening(false);
+          setStatusText('이 앱 안의 브라우저에서 음성 인식이 차단됐을 수 있어요. Safari에서 열어 주세요.');
+        }
+      }, 10000);
+    } catch {
+      sessionRef.current = false;
+      setEnabled(false);
+      setListening(false);
+      setStatusText('음성 인식을 시작하지 못했습니다. Safari에서 다시 시도해 주세요.');
+    }
+  };
+
+  const announceCurrentStep = () => {
+    const s = snapshot;
+    if (s.gameMode === 'HOME') {
+      speak('튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요.');
+    } else if (s.showDifficultyPopup) {
+      speak('실전 난이도를 골라 주세요. 이지 또는 하드라고 말씀해 주세요.');
+    } else if (s.selectedOptionItem) {
+      const item = s.selectedOptionItem;
+      const choices = [
+        item.allowedTemperatures.length ? '아이스 또는 핫' : '',
+        item.allowedOptions.includes('shot') ? '샷 추가' : '',
+        item.allowedOptions.includes('syrup') ? '시럽 추가' : '',
+        '담아 줘'
+      ].filter(Boolean).join(', ');
+      speak(item.name + ' 옵션을 골라 주세요. ' + choices + '라고 말씀해 주세요.');
+    } else if (s.showMembershipPopup && !s.showKeypad) {
+      speak('멤버십 포인트를 적립할까요? 적립 또는 적립 안 함이라고 말씀해 주세요.');
+    } else if (s.showMembershipPopup && s.showKeypad) {
+      speak('멤버십 휴대폰 번호를 숫자로 이어서 말씀해 주세요. 입력이 끝나면 확인이라고 말씀해 주세요.');
+    } else if (s.showCartWarning) {
+      speak('장바구니가 미션과 다릅니다. 뒤로 수정하거나 그냥 결제라고 말씀해 주세요.');
+    } else if (s.paymentCompleted) {
+      speak('결제가 완료됐어요. 주문 번호는 ' + s.waitingNumber + '번입니다. 메인으로 돌아가려면 처음으로라고 말씀해 주세요.');
+    } else if (s.isPaymentLoading) {
+      speak('결제를 처리하고 있어요. 잠시만 기다려 주세요.');
+    } else if (s.kioskStep === 1) {
+      speak('매장에서 드시겠어요, 포장하시겠어요? 매장 또는 포장이라고 말씀해 주세요.');
+    } else if (s.kioskStep === 2) {
+      const names = MENU_ITEMS.filter(item => item.category === s.selectedCategory).map(item => item.name).join(', ');
+      speak('현재 메뉴는 ' + names + '입니다. 원하는 메뉴 이름을 말씀해 주세요.');
+    } else if (s.kioskStep === 4) {
+      speak('결제 수단을 선택해 주세요. 현금, 카드, 포인트 중 하나를 말씀해 주세요.');
+    } else if (s.kioskStep === 5 && s.selectedPaymentMethod) {
+      speak(s.selectedPaymentMethod === 'CARD'
+        ? '카드 결제입니다. 카드를 리더기에 넣은 다음 카드 완료라고 말씀해 주세요.'
+        : s.selectedPaymentMethod === 'CASH'
+          ? '현금 결제입니다. 현금을 넣은 다음 현금 완료라고 말씀해 주세요.'
+          : '포인트 결제입니다. 바코드를 스캔한 다음 스캔 완료라고 말씀해 주세요.');
+    }
+  };
+
+  const processCommand = (raw: string) => {
+    const text = raw.toLocaleLowerCase().replace(/[\s.,!?]/g, '');
+    const has = (...words: string[]) => words.some(word => text.includes(word));
+    const fakeEvent = { clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 };
+
+    if (has('음성종료', '음성끄기', '그만들을게', '그만해')) { stop(); return; }
+    if (has('다시안내', '도움말', '다시설명')) { announceCurrentStep(); return; }
+
+    if (snapshot.gameMode === 'HOME') {
+      if (has('튜토리얼', '초보자', '쉬운안내')) { props.onStartTutorial(); return; }
+      if (has('자유연습', '연습모드', '내맘대로')) { props.onStartPractice(); return; }
+      if (has('실전', '본게임', '도전')) {
+        props.onSetDifficultyPopup(true);
+        speak('실전 난이도를 골라 주세요. 이지 또는 하드라고 말씀해 주세요.');
+        return;
+      }
+      speak('튜토리얼, 실전 도전, 자유 연습 중 하나를 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.showDifficultyPopup) {
+      if (has('이지', '쉬움', '쉬운')) { props.onSetDifficultyPopup(false); props.onStartRealGame('EASY'); }
+      else if (has('하드', '어려움', '어려운')) { props.onSetDifficultyPopup(false); props.onStartRealGame('HARD'); }
+      else speak('이지 또는 하드 중 하나를 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.selectedOptionItem) {
+      props.onOptionCommand(raw);
+      return;
+    }
+
+    if (snapshot.showCartWarning) {
+      if (has('그냥결제', '계속결제', '그대로결제')) props.onForcePay();
+      else if (has('뒤로', '수정', '취소')) props.onSetCartWarning(false);
+      else speak('장바구니를 수정하려면 뒤로, 그대로 진행하려면 그냥 결제라고 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.showMembershipPopup) {
+      if (!snapshot.showKeypad) {
+        if (has('적립안함', '적립안해', '안할래', '아니요', '아니')) { props.onMembershipChoice(false); return; }
+        if (has('적립', '휴대폰', '전화번호', '번호입력', '포인트')) {
+          props.onSetKeypad(true);
+          speak('멤버십 번호를 숫자로 이어서 말씀해 주세요.');
+          return;
+        }
+        speak('멤버십 포인트를 적립할까요? 적립 또는 적립 안 함이라고 말씀해 주세요.');
+        return;
+      }
+
+      if (has('확인', '완료', '적립완료')) {
+        if (snapshot.membershipPhone.replace(/\D/g, '').length >= 10) props.onMembershipChoice(true);
+        else speak('휴대폰 번호 열 자리를 먼저 말씀해 주세요.');
+        return;
+      }
+      if (has('취소', '뒤로', '번호다시')) {
+        props.onSetKeypad(false);
+        speak('멤버십 적립 여부를 다시 선택해 주세요.');
+        return;
+      }
+
+      const digitWords: Record<string, string> = { '공':'0','영':'0','빵':'0','일':'1','이':'2','삼':'3','사':'4','오':'5','육':'6','륙':'6','칠':'7','팔':'8','구':'9' };
+      const numericDigits = text.match(/[0-9]/g)?.join('') || Array.from(text).map(char => digitWords[char] || '').join('');
+      if (numericDigits.length) {
+        const current = snapshot.membershipPhone.replace(/\D/g, '');
+        const next = (current === '010' && numericDigits.startsWith('010') ? numericDigits : current + numericDigits).slice(0, 11);
+        props.onSetMembershipPhone(next);
+        speak(next.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3') + '로 입력했어요. 맞으면 확인이라고 말씀해 주세요.');
+        return;
+      }
+      speak('휴대폰 번호를 숫자로 말씀하거나 확인 또는 취소라고 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.paymentCompleted) {
+      if (has('처음', '메인', '끝', '새주문')) props.onExitToHome();
+      else speak('결제가 완료됐어요. 메인으로 돌아가려면 처음으로라고 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.kioskStep === 1) {
+      if (has('매장', '먹고가', '매장에서')) props.onSelectDining('EAT_IN', fakeEvent);
+      else if (has('포장', '가져갈', '테이크아웃')) props.onSelectDining('TAKE_OUT', fakeEvent);
+      else speak('매장에서 드시려면 매장, 가져가시려면 포장이라고 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.kioskStep === 2) {
+      if (has('장바구니확인', '주문내역', '담은메뉴')) {
+        if (!snapshot.cart.length) speak('아직 담긴 메뉴가 없어요. 메뉴 이름을 말씀해 주세요.');
+        else speak('장바구니에는 ' + snapshot.cart.map(item => item.menuItem.name + ' ' + item.quantity + '개').join(', ') + '가 담겨 있어요. 총 금액은 ' + snapshot.totalCartPrice.toLocaleString() + '원입니다.');
+        return;
+      }
+      if (has('결제', '주문완료', '다음단계')) {
+        if (!snapshot.cart.length) speak('먼저 메뉴를 하나 이상 담아 주세요.');
+        else props.onPaymentInitiate();
+        return;
+      }
+
+      const quantityMatch = text.match(/([1-9])(?:잔|개)/);
+      let quantity = quantityMatch ? Math.min(9, Number(quantityMatch[1])) : has('두잔','두개') ? 2 : has('세잔','세개') ? 3 : 1;
+      const aliases: Record<string, string[]> = {
+        americano: ['아메리카노'],
+        caffelatte: ['카페라떼','카페라테'],
+        vanillalatte: ['바닐라라떼','바닐라라테','바닐라'],
+        lemonade: ['레몬에이드','레몬'],
+        icedtea: ['복숭아아이스티','아이스티','복숭아'],
+        chocolate_cake: ['초코조각케이크','초코케이크','초코케익'],
+        croffle: ['플레인크로플','크로플']
+      };
+      const matches = MENU_ITEMS.filter(item => {
+        const name = item.name.replace(/\s/g, '').toLocaleLowerCase();
+        return text.includes(name) || (aliases[item.id] || []).some(alias => text.includes(alias.replace(/\s/g, '')));
+      });
+      if (matches.length === 1) {
+        props.onSetVoiceQuantity?.(quantity);
+        props.onSelectMenuItem(matches[0], fakeEvent);
+        return;
+      }
+      if (matches.length > 1) { speak('비슷한 메뉴가 있어요. 정확한 메뉴 이름을 다시 말씀해 주세요.'); return; }
+      if (has('커피')) {
+        props.onSetSelectedCategory('coffee');
+        speak('커피 메뉴는 ' + MENU_ITEMS.filter(item => item.category === 'coffee').map(item => item.name).join(', ') + '입니다.');
+        return;
+      }
+      if (has('에이드','티메뉴','음료')) {
+        props.onSetSelectedCategory('ade_tea');
+        speak('에이드와 티 메뉴는 ' + MENU_ITEMS.filter(item => item.category === 'ade_tea').map(item => item.name).join(', ') + '입니다.');
+        return;
+      }
+      if (has('디저트')) {
+        props.onSetSelectedCategory('dessert');
+        speak('디저트 메뉴는 ' + MENU_ITEMS.filter(item => item.category === 'dessert').map(item => item.name).join(', ') + '입니다.');
+        return;
+      }
+      speak('메뉴 이름을 말씀해 주세요. 커피, 에이드와 티, 디저트라고 말하면 분류를 바꿀 수 있어요.');
+      return;
+    }
+
+    if (snapshot.kioskStep === 4) {
+      if (has('현금')) props.onPaymentMethod('CASH');
+      else if (has('카드','신용')) props.onPaymentMethod('CARD');
+      else if (has('포인트','바코드','큐알','qr')) props.onPaymentMethod('POINT');
+      else speak('현금, 카드, 포인트 결제 중 하나를 말씀해 주세요.');
+      return;
+    }
+
+    if (snapshot.kioskStep === 5) {
+      if (snapshot.isPaymentLoading) { speak('결제를 처리하고 있어요. 잠시만 기다려 주세요.'); return; }
+      if (snapshot.selectedPaymentMethod === 'CARD' && has('완료','넣었','삽입')) props.onInsertCard();
+      else if (snapshot.selectedPaymentMethod === 'CASH' && has('완료','넣었','투입')) props.onInsertCash();
+      else if (snapshot.selectedPaymentMethod === 'POINT' && has('완료','스캔','읽었','바코드','큐알')) props.onScanBarcode();
+      else speak(snapshot.selectedPaymentMethod === 'CARD' ? '카드를 리더기에 넣은 다음 카드 완료라고 말씀해 주세요.' : snapshot.selectedPaymentMethod === 'CASH' ? '현금을 넣은 다음 현금 완료라고 말씀해 주세요.' : '포인트 바코드를 스캔한 다음 스캔 완료라고 말씀해 주세요.');
+      return;
+    }
+
+    speak('말씀을 이해하지 못했어요. 다시 한 번 말씀해 주세요.');
+  };
+
+  commandRef.current = processCommand;
+
+  useEffect(() => {
+    apiRef.current = { speak, stop };
+    return () => { apiRef.current = null; };
+  });
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (skipNextAnnouncementRef.current) { skipNextAnnouncementRef.current = false; return; }
+    const timer = window.setTimeout(announceCurrentStep, 350);
+    return () => clearTimeout(timer);
+  }, [
+    enabled,
+    snapshot.gameMode,
+    snapshot.kioskStep,
+    snapshot.selectedCategory,
+    snapshot.selectedOptionItem,
+    snapshot.showDifficultyPopup,
+    snapshot.showMembershipPopup,
+    snapshot.showKeypad,
+    snapshot.showCartWarning,
+    snapshot.paymentCompleted,
+    snapshot.isPaymentLoading,
+    snapshot.selectedPaymentMethod
+  ]);
+
+  useEffect(() => {
+    return () => {
+      sessionRef.current = false;
+      if (watchdogRef.current) clearTimeout(watchdogRef.current);
+      try { recognitionRef.current?.stop(); } catch {}
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const toggle = () => {
+    if (sessionRef.current) { stop(); return; }
+    const browserWindow = window as any;
+    if (!(browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition)) {
+      setStatusText('현재 브라우저는 음성 인식을 지원하지 않습니다. Safari 또는 Chrome에서 열어 주세요.');
+      return;
+    }
+    sessionRef.current = true;
+    startedRef.current = false;
+    skipNextAnnouncementRef.current = true;
+    setEnabled(true);
+    speak('음성 주문을 시작합니다. 튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요. 음성 종료라고 말하면 음성 주문을 끌 수 있습니다.');
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={enabled}
+        aria-label={enabled ? '음성 주문 모드 종료' : '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.'}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-5 focus:py-4 focus:rounded-xl focus:bg-sage focus:text-white focus:font-black focus:shadow-xl"
+      >
+        {enabled ? '음성 주문 종료' : '시각장애인 음성 주문 시작'}
+      </button>
+      {enabled && (
+        <div className="fixed top-3 left-3 z-[90] rounded-full bg-sage text-white px-3 py-2 text-xs font-bold shadow-lg" role="status" aria-live="polite">
+          {listening ? '🎙️ 듣는 중' : '🔊 안내 중'}
+        </div>
+      )}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
+    </>
+  );
+}
