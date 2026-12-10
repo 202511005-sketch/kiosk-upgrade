@@ -6,4 +6,4 @@ en:{title:'Kiosk Master',subtitle:'Master the kiosk and its many options!',best:
 ja:{title:'キオスクマスター',subtitle:'さまざまなオプションを選んでキオスクをマスターしよう！',best:'最高記録',bestScore:'ベストスコア',tutorial:'💡 初心者向けチュートリアル',game:'🎮 チャレンジ開始',practice:'✨ 自由に練習',tutorialMode:'チュートリアル',practiceMode:'自由練習',gameMode:'チャレンジ',easy:'イージー',hard:'ハード',progress:'ステップ完了',showMission:'ミッション表示',hideMission:'閉じる',practiceGuide:'好きなメニューを選んで決済の流れを練習しましょう！',mission:'今日のミッション',orderProgress:'注文の進行状況',steps:['店内・持ち帰り','カート','会員ポイント','決済方法','決済完了']},
 zh:{title:'自助点餐机大师',subtitle:'掌握各种选项，成为点餐机高手！',best:'最高纪录',bestScore:'我的最佳分数',tutorial:'💡 新手教程',game:'🎮 开始挑战',practice:'✨ 自由练习',tutorialMode:'教程',practiceMode:'自由练习',gameMode:'实战挑战',easy:'简单',hard:'困难',progress:'步已完成',showMission:'查看任务',hideMission:'收起任务',practiceGuide:'自由选择菜单，练习完整的点餐和结账流程！',mission:'今日任务',orderProgress:'点餐进度',steps:['用餐方式','购物车','会员积分','支付方式','完成支付']}
 } as const;
-export function t(locale:Locale,key:keyof typeof messages.ko):string{return messages[locale][key] as string;}
+export function t(locale:Locale,key:keyof typeof messages.ko):any{return messages[locale][key];}
