@@ -50,6 +50,7 @@ interface Props {
   onInsertCard: () => void;
   onExitToHome: () => void;
   onOptionCommand: (text: string) => void;
+  onSetVoiceQuantity: (quantity: number) => void;
 }
 
 export default function VoiceAccessibility(props: Props) {
