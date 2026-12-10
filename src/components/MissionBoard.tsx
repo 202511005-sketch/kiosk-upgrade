@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mission, GameMode } from '../types';
-import { Locale, t } from '../i18n';
+import { Locale, t, missionDescription } from '../i18n';
 import { Trophy, CheckCircle, Circle, ChevronDown, ChevronUp, Target } from 'lucide-react';
 
 interface MissionBoardProps {
@@ -16,7 +16,7 @@ export default function MissionBoard({ mission, mode, score, completedSteps, loc
   const stepLabels = t(locale, 'steps');
   const description = mode === 'PRACTICE'
     ? t(locale, 'practiceGuide')
-    : mission?.description || '오늘의 미션을 확인해 주세요.';
+    : mission ? missionDescription(mission, locale) : '오늘의 미션을 확인해 주세요.';
   const doneCount = completedSteps.filter(Boolean).length;
 
   return (
