@@ -228,7 +228,12 @@ export function generateRandomMission(difficulty: 'EASY' | 'HARD' = 'EASY'): Mis
       });
     } else {
       // 2 different menu items
-      const shuffled = [...MENU_ITEMS].sort(() => 0.5 - Math.random());
+      const shuffled = [...MENU_ITEMS];
+      // Fisher-Yates shuffle gives every two-item combination a fair chance.
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
       const selectedItems = shuffled.slice(0, 2);
 
       selectedItems.forEach((menuItem) => {
