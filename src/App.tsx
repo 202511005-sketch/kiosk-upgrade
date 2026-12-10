@@ -1883,6 +1883,7 @@ export default function App() {
         onClose={() => { setVoiceOptionCommand(null); setSelectedOptionItem(null); }}
         onConfirm={handleConfirmOptions}
         isTutorial={gameMode === 'TUTORIAL'}
+        missionDescription={gameMode === 'PRACTICE' ? undefined : currentMission?.description}
         voiceEnabled={voiceOptionCommand !== null}
         voiceCommand={voiceOptionCommand}
         onVoiceFeedback={(message) => voiceApiRef.current?.speak(message)}
