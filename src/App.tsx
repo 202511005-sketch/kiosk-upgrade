@@ -24,6 +24,7 @@ import {
 
 import { MenuItem, CartItem, Mission, GameMode, SelectedOptions, KioskStep } from './types';
 import { MENU_ITEMS, OPTION_PRICES, generateRandomMission } from './data';
+import { Locale, LOCALES, t } from './i18n';
 import { playSound, setMuteState, getMuteState } from './utils/audio';
 
 import OptionsModal from './components/OptionsModal';
@@ -40,6 +41,9 @@ interface FloatingText {
 }
 
 export default function App() {
+  const [locale, setLocale] = useState<Locale>(() => { try { const saved = window.localStorage.getItem('kiosk_locale'); return saved === 'en' || saved === 'ja' || saved === 'zh' ? saved : 'ko'; } catch { return 'ko'; } });
+  useEffect(() => { try { window.localStorage.setItem('kiosk_locale', locale); } catch {} }, [locale]);
+
   // Game States
   const [gameMode, setGameMode] = useState<GameMode>('HOME');
   const [currentMission, setCurrentMission] = useState<Mission | null>(null);
@@ -790,6 +794,7 @@ export default function App() {
       {(gameMode === 'TUTORIAL' || gameMode === 'GAME' || gameMode === 'PRACTICE') && (
         <div className="w-full max-w-xl px-4 mb-4">
           <MissionBoard
+            locale={locale}
             mission={currentMission!}
             mode={gameMode}
             score={liveScore}
@@ -809,6 +814,7 @@ export default function App() {
             className="w-full bg-white border-4 border-uiborder rounded-[32px] p-6 sm:p-8 text-center shadow-xl space-y-6 flex flex-col items-center"
             id="home-screen"
           >
+            <div className="w-full flex justify-end"><label htmlFor="language-select" className="sr-only">Language</label><select id="language-select" value={locale} onChange={(event) => setLocale(event.target.value as Locale)} className="rounded-xl border-2 border-uiborder bg-white px-3 py-2 text-sm font-bold text-wood">{LOCALES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}</select></div>
             {/* Title Badge */}
             <div className="inline-block px-3.5 py-1.5 bg-cream border border-uiborder text-wood text-[10px] font-black rounded-full uppercase tracking-widest">
               Cafe Kiosk Master
@@ -817,10 +823,10 @@ export default function App() {
             {/* Giant Title */}
             <div className="space-y-1">
               <h1 className="text-4xl sm:text-5xl font-black text-wood font-jua tracking-wider drop-shadow-sm select-none">
-                🍁 키오스크 뿌수기 🍁
+                🍁 {t(locale, 'title')} 🍁
               </h1>
               <p className="text-wood-light text-xs font-semibold font-sans">
-                다양한 옵션 지옥을 뚫고 키오스크를 마스터해라!
+                {t(locale, 'subtitle')}
               </p>
             </div>
 
@@ -848,8 +854,8 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <span className="text-2xl">👑</span>
                 <div className="text-left">
-                  <div className="text-xs font-bold text-wood-light uppercase">최고 기록</div>
-                  <div className="text-sm font-bold text-wood font-jua">내 베스트 점수</div>
+                  <div className="text-xs font-bold text-wood-light uppercase">{t(locale, 'best')}</div>
+                  <div className="text-sm font-bold text-wood font-jua">{t(locale, 'bestScore')}</div>
                 </div>
               </div>
               <span className="text-2xl font-extrabold text-terracotta font-jua">
@@ -864,7 +870,7 @@ export default function App() {
                 className="w-full py-4 bg-sage hover:bg-sage-hover text-white font-extrabold rounded-2xl border border-sage/20 shadow-[0_4px_0_#6c8874] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer flex items-center justify-center gap-2"
                 id="start-tutorial-btn"
               >
-                <span>💡 [초보자용] 튜토리얼 하러가기</span>
+                <span>{t(locale, 'tutorial')}</span>
               </button>
 
               <button
@@ -875,7 +881,7 @@ export default function App() {
                 className="w-full py-4 bg-terracotta hover:bg-terracotta-hover text-white font-extrabold rounded-2xl border border-terracotta/20 shadow-[0_4px_0_#B66F55] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer flex items-center justify-center gap-2"
                 id="start-game-btn"
               >
-                <span>🎮 [실전 도전] 본게임 하기</span>
+                <span>{t(locale, 'game')}</span>
               </button>
 
               <button
@@ -883,7 +889,7 @@ export default function App() {
                 className="w-full py-4 bg-[#4A90E2] hover:bg-[#357ABD] text-white font-extrabold rounded-2xl border border-[#4A90E2]/20 shadow-[0_4px_0_#316CA6] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer flex items-center justify-center gap-2"
                 id="start-practice-btn"
               >
-                <span>✨ [내 맘대로] 자유 연습하기</span>
+                <span>{t(locale, 'practice')}</span>
               </button>
             </div>
 
