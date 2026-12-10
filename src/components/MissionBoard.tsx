@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Mission, GameMode } from '../types';
-import { Sparkles, Trophy, CheckCircle, Circle } from 'lucide-react';
+import { Trophy, CheckCircle, Circle, ChevronDown, ChevronUp, Target } from 'lucide-react';
 
 interface MissionBoardProps {
   mission: Mission;
@@ -10,85 +10,87 @@ interface MissionBoardProps {
 }
 
 export default function MissionBoard({ mission, mode, score, completedSteps }: MissionBoardProps) {
-  const { diningType, menuItem, temperature, options } = mission || {};
-
-  // Render steps status: 매장 선택 -> 메뉴/옵션/수량 정확히 담기 -> 적립 미션 수행 -> 지정된 결제수단 클릭 -> 결제 완료
+  const [expanded, setExpanded] = useState(false);
   const stepLabels = ['매장선택', '장바구니', '멤버십적립', '결제수단', '결제완료'];
+  const description = mode === 'PRACTICE'
+    ? '원하는 메뉴를 마음껏 담고 결제 과정을 연습해보세요!'
+    : mission?.description || '오늘의 미션을 확인해 주세요.';
+  const doneCount = completedSteps.filter(Boolean).length;
 
   return (
-    <div className="bg-cream/90 backdrop-blur-md border-b-2 border-uiborder p-4 sticky top-0 z-40 shadow-sm rounded-b-2xl">
-      <div className="max-w-xl mx-auto">
-        {/* Header line: Title & mode badge & Live score if in GAME mode */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <span className={`px-2.5 py-1 text-xs font-bold rounded-lg ${
-              mode === 'TUTORIAL' 
-                ? 'bg-sage/10 text-sage border border-sage/30' 
-                : mode === 'PRACTICE'
-                  ? 'bg-blue-100 text-[#4A90E2] border border-blue-300'
-                  : 'bg-terracotta/10 text-terracotta border border-terracotta/30 animate-pulse'
-            }`}>
-              {mode === 'TUTORIAL' ? '💡 튜토리얼 모드' : mode === 'PRACTICE' ? '✨ 자유 연습 모드' : '🎮 실전 게임 모드'}
+    <section className="sticky top-0 z-40 rounded-b-2xl border-b-2 border-uiborder bg-cream/95 shadow-sm backdrop-blur-md" aria-label="미션 및 주문 진행도">
+      <div className="mx-auto max-w-xl p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 rounded-lg bg-mission-bg px-2.5 py-1 text-xs font-black text-[#856404]">
+              {mode === 'TUTORIAL' ? '💡 튜토리얼' : mode === 'PRACTICE' ? '✨ 자유 연습' : '🎮 실전 미션'}
             </span>
-            {mode !== 'PRACTICE' && mission?.difficulty === 'HARD' && (
-              <span className="px-2 py-0.5 bg-red-100 border border-red-300 text-red-700 text-[10px] font-extrabold rounded-md uppercase tracking-wide animate-pulse">
-                🔥 하드 모드
+            {mode !== 'PRACTICE' && mission?.difficulty && (
+              <span className="shrink-0 text-[10px] font-bold text-wood-light">
+                {mission.difficulty === 'HARD' ? '하드' : '이지'}
               </span>
             )}
-            {mode !== 'PRACTICE' && mission?.difficulty === 'EASY' && (
-              <span className="px-2 py-0.5 bg-green-100 border border-green-300 text-green-700 text-[10px] font-extrabold rounded-md uppercase tracking-wide">
-                ☘️ 이지 모드
-              </span>
-            )}
+            <span className="truncate text-xs font-bold text-wood-light">
+              {doneCount}/5 단계 완료
+            </span>
           </div>
-
           {mode === 'GAME' && (
-            <div className="flex items-center gap-1.5 bg-wood text-white px-3 py-1 rounded-full text-xs font-bold shadow-sm">
-              <Trophy size={14} className="text-terracotta animate-bounce-slow" />
-              <span>실시간 점수: <strong className="text-white text-sm">{score}</strong> / 50점</span>
+            <div className="flex shrink-0 items-center gap-1 rounded-full bg-wood px-2.5 py-1 text-xs font-bold text-white">
+              <Trophy size={13} />
+              {score}/50점
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => setExpanded(value => !value)}
+            aria-expanded={expanded}
+            className="flex min-h-10 shrink-0 items-center gap-1 rounded-xl border-2 border-uiborder bg-white px-3 py-2 text-xs font-extrabold text-wood hover:bg-mission-bg focus-visible:outline focus-visible:outline-4"
+          >
+            <Target size={14} />
+            {expanded ? '미션 접기' : '미션 보기'}
+            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
         </div>
 
-        {/* Mission Content Box - styled as Natural Tones mission board */}
-        <div className="bg-mission-bg border-3 border-[#F3E5AB] rounded-2xl p-4 shadow-[0_4px_0_#EAD793]">
-          <div className="flex items-start gap-2.5">
-            <span className="text-xl shrink-0 mt-0.5">🎯</span>
-            <div className="flex-1">
-              <h4 className="text-[10px] font-black text-[#856404] tracking-wider uppercase mb-1">
-                {mode === 'PRACTICE' ? '자유 연습 안내' : '오늘의 미션 (Mission Goal)'}
-              </h4>
-              <p className="text-[#856404] text-xs sm:text-sm font-bold leading-relaxed font-sans whitespace-pre-line">
-                {mode === 'PRACTICE' 
-                  ? '💡 원하는 메뉴를 마음껏 담고 결제 과정을 연습해보세요!' 
-                  : mission?.description}
+        {!expanded && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="mt-2 block w-full truncate rounded-lg bg-mission-bg px-3 py-2 text-left text-xs font-bold text-[#856404]"
+            aria-label="미션 내용 펼쳐 보기"
+          >
+            🎯 {description}
+          </button>
+        )}
+
+        {expanded && (
+          <div className="mt-3 space-y-3">
+            <div className="rounded-2xl border-2 border-[#F3E5AB] bg-mission-bg p-3">
+              <h2 className="mb-1 text-[10px] font-black uppercase tracking-wider text-[#856404]">
+                {mode === 'PRACTICE' ? '자유 연습 안내' : '오늘의 미션'}
+              </h2>
+              <p className="whitespace-pre-line text-xs font-bold leading-relaxed text-[#856404] sm:text-sm">
+                {description}
               </p>
             </div>
+            <div className="flex items-center justify-between gap-2 border-t border-uiborder pt-2">
+              <span className="shrink-0 text-[10px] font-bold text-wood/60">주문 진행도</span>
+              <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                {stepLabels.map((label, idx) => (
+                  <div key={label} className="flex items-center gap-1">
+                    {completedSteps[idx]
+                      ? <CheckCircle size={13} className="text-sage" />
+                      : <Circle size={13} className="text-uiborder" />}
+                    <span className={`text-[10px] font-semibold ${completedSteps[idx] ? 'text-sage' : 'text-wood/50'}`}>
+                      {label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-
-        {/* Real-time Step Checkpoints */}
-        <div className="mt-4 pt-2.5 border-t border-uiborder flex items-center justify-between">
-          <div className="text-[10px] font-bold text-wood/60 uppercase tracking-wider">주문 진행도</div>
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            {stepLabels.map((label, idx) => {
-              const isDone = completedSteps[idx];
-              return (
-                <div key={idx} className="flex items-center gap-0.5 sm:gap-1">
-                  {isDone ? (
-                    <CheckCircle size={14} className="text-sage fill-sage/10" />
-                  ) : (
-                    <Circle size={14} className="text-uiborder" />
-                  )}
-                  <span className={`text-[10px] font-semibold sm:inline hidden ${isDone ? 'text-sage font-bold' : 'text-wood/40'}`}>
-                    {label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
