@@ -4,6 +4,16 @@
  */
 
 let isAudioMuted = false;
+let sharedAudioContext: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
+  const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
+  if (!AudioCtxClass) return null;
+  if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+    sharedAudioContext = new AudioCtxClass();
+  }
+  return sharedAudioContext;
+}
 
 export function setMuteState(muted: boolean) {
   isAudioMuted = muted;
@@ -17,14 +27,12 @@ export function playSound(type: 'click' | 'success' | 'complete' | 'fail' | 'pop
   if (isAudioMuted) return;
 
   try {
-    const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtxClass) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-    const ctx = new AudioCtxClass();
-    
-    // Resume context if suspended (browser security autoplays)
+    // Reuse one context instead of creating a new one for every tap.
     if (ctx.state === 'suspended') {
-      ctx.resume();
+      void ctx.resume().catch(() => undefined);
     }
 
     const osc = ctx.createOscillator();
@@ -83,6 +91,10 @@ export function playSound(type: 'click' | 'success' | 'complete' | 'fail' | 'pop
       osc.start(now);
       osc.stop(now + 0.12);
     }
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
   } catch (error) {
     // Fail-safe for browsers that block audio contexts entirely
     console.debug('Audio playback failed:', error);
