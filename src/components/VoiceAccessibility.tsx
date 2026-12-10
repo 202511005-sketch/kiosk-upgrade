@@ -30,7 +30,7 @@ interface VoiceApi {
 
 interface Props {
   snapshot: VoiceSnapshot;
-  apiRef: React.MutableRefObject<VoiceApi | null>;
+  apiRef: { current: VoiceApi | null };
   onStartTutorial: () => void;
   onStartPractice: () => void;
   onStartRealGame: (difficulty: 'EASY' | 'HARD') => void;
