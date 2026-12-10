@@ -26,3 +26,21 @@ export function diningLabel(type:'EAT_IN'|'TAKE_OUT',locale:Locale):string {
  const labels={ko:{EAT_IN:'먹고 가기',TAKE_OUT:'포장하기'},en:{EAT_IN:'Dine in',TAKE_OUT:'Take out'},ja:{EAT_IN:'店内で飲食',TAKE_OUT:'お持ち帰り'},zh:{EAT_IN:'店内用餐',TAKE_OUT:'外带'}};
  return labels[locale][type];
 }
+
+export function missionDescription(mission:any,locale:Locale):string {
+ const dining={ko:{EAT_IN:'매장',TAKE_OUT:'포장'},en:{EAT_IN:'Dine in',TAKE_OUT:'Take out'},ja:{EAT_IN:'店内',TAKE_OUT:'持ち帰り'},zh:{EAT_IN:'店内用餐',TAKE_OUT:'外带'}}[locale];
+ const membership={ko:mission.membershipAccumulate?'멤버십 적립하기':'멤버십 적립 안 함',en:mission.membershipAccumulate?'Collect membership points':'Do not collect points',ja:mission.membershipAccumulate?'会員ポイントを貯める':'ポイントを貯めない',zh:mission.membershipAccumulate?'累积会员积分':'不累积积分'}[locale];
+ const payment={ko:{CASH:'현금 결제',CARD:'카드 결제',POINT:'포인트 결제'},en:{CASH:'Cash payment',CARD:'Card payment',POINT:'Points payment'},ja:{CASH:'現金払い',CARD:'カード払い',POINT:'ポイント払い'},zh:{CASH:'现金支付',CARD:'刷卡支付',POINT:'积分支付'}}[locale][mission.paymentMethod];
+ const items=(mission.items||[]).map((item:any)=>{
+  const temp=item.temperature?(locale==='en'?(item.temperature==='ICE'?'Iced ':'Hot '):locale==='ja'?(item.temperature==='ICE'?'アイス':'ホット'):locale==='zh'?(item.temperature==='ICE'?'冰':'热'):(item.temperature==='ICE'?'아이스 ':'핫 ')):'';
+  const additions:string[]=[];
+  if(item.options.shot)additions.push(locale==='en'?'extra shot':locale==='ja'?'ショット追加':locale==='zh'?'加浓缩':'샷 추가');
+  if(item.options.syrup)additions.push(locale==='en'?'syrup':locale==='ja'?'シロップ追加':locale==='zh'?'加糖浆':'시럽 추가');
+  const extra=additions.length? ' ('+additions.join(', ')+')':'';
+  const qty=locale==='en'?item.quantity+' item(s)':locale==='ja'?item.quantity+'個':locale==='zh'?item.quantity+'份':item.quantity+'개';
+  return temp+menuName(item.menuItem.id,locale,item.menuItem.name)+extra+' × '+qty;
+ });
+ const lead={ko:'🎯 ['+dining[mission.diningType]+']로 ',en:'🎯 Order ',ja:'🎯 ['+dining[mission.diningType]+']で',zh:'🎯 请以['+dining[mission.diningType]+']方式点餐：'}[locale];
+ if(locale==='ko') return lead+items.join(' + ')+'를 담고, ['+membership+'] 단계를 거쳐, ['+payment+']로 최종 결제하세요!';
+ return lead+items.join(' + ')+'; '+membership+'; '+payment+'.';
+}
