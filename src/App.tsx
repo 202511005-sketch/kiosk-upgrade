@@ -30,6 +30,7 @@ import OptionsModal from './components/OptionsModal';
 import KioskTooltip from './components/KioskTooltip';
 import MissionBoard from './components/MissionBoard';
 import VoiceAccessibility from './components/VoiceAccessibility';
+import AccessibilityPanel from './components/AccessibilityPanel';
 
 interface FloatingText {
   id: string;
@@ -701,6 +702,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-start text-slate-800 font-sans relative overflow-x-hidden py-4 sm:py-8">
+      <AccessibilityPanel />
       <VoiceAccessibility
         apiRef={voiceApiRef}
         snapshot={{
