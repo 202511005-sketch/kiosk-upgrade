@@ -316,10 +316,18 @@ export default function VoiceAccessibility(props: Props) {
         americano: ['아메리카노'],
         caffelatte: ['카페라떼','카페라테'],
         vanillalatte: ['바닐라라떼','바닐라라테','바닐라'],
+        cappuccino: ['카푸치노'],
+        caramel_macchiato: ['카라멜마끼아또','카라멜마키아또','마끼아또'],
+        cold_brew: ['콜드브루','콜드브루커피'],
         lemonade: ['레몬에이드','레몬'],
         icedtea: ['복숭아아이스티','아이스티','복숭아'],
+        grapefruit_ade: ['자몽에이드','자몽'],
+        green_grape_ade: ['청포도에이드','청포도'],
+        earl_grey: ['얼그레이티','얼그레이'],
         chocolate_cake: ['초코조각케이크','초코케이크','초코케익'],
-        croffle: ['플레인크로플','크로플']
+        croffle: ['플레인크로플','크로플'],
+        cheesecake: ['뉴욕치즈케이크','치즈케이크'],
+        matcha_roll: ['말차롤케이크','말차롤']
       };
       const matches = MENU_ITEMS.filter(item => {
         const name = item.name.replace(/\s/g, '').toLocaleLowerCase();
@@ -433,15 +441,12 @@ export default function VoiceAccessibility(props: Props) {
         onClick={toggle}
         aria-pressed={enabled}
         aria-label={enabled ? '음성 주문 모드 종료' : '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.'}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-5 focus:py-4 focus:rounded-xl focus:bg-sage focus:text-white focus:font-black focus:shadow-xl"
+        className="fixed bottom-3 right-3 z-[100] inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg transition-transform active:scale-95"
+        style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))' }}
       >
-        {enabled ? '음성 주문 종료' : '시각장애인 음성 주문 시작'}
+        <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
+        <span>{enabled ? (listening ? '듣는 중 · 종료' : '음성 종료') : '음성 주문'}</span>
       </button>
-      {enabled && (
-        <div className="fixed top-3 left-3 z-[90] rounded-full bg-sage text-white px-3 py-2 text-xs font-bold shadow-lg" role="status" aria-live="polite">
-          {listening ? '🎙️ 듣는 중' : '🔊 안내 중'}
-        </div>
-      )}
       <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
     </>
   );
