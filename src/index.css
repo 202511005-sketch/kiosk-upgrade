@@ -31,3 +31,43 @@ body {
   color: var(--color-wood);
   font-family: var(--font-sans);
 }
+
+
+/* Accessibility preferences: persisted locally on this device. */
+html.a11y-large-text { font-size: 118%; }
+html.a11y-large-text button,
+html.a11y-large-text input,
+html.a11y-large-text select,
+html.a11y-large-text textarea { font-size: 1.08em; }
+
+html.a11y-high-contrast {
+  --color-cream: #ffffff;
+  --color-sage: #075b2b;
+  --color-sage-hover: #06451f;
+  --color-terracotta: #8b2500;
+  --color-terracotta-hover: #6f1d00;
+  --color-terracotta-dark: #641a00;
+  --color-wood: #111111;
+  --color-wood-light: #242424;
+  --color-uiborder: #333333;
+  --color-mission-bg: #fff4c2;
+}
+html.a11y-high-contrast body { background: #ffffff; color: #111111; }
+html.a11y-high-contrast button,
+html.a11y-high-contrast a,
+html.a11y-high-contrast input,
+html.a11y-high-contrast select { border-width: 2px; }
+
+html.a11y-reduced-motion *,
+html.a11y-reduced-motion *::before,
+html.a11y-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #1456c0;
+  outline-offset: 3px;
+}
