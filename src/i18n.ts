@@ -401,7 +401,7 @@ const uiTranslations = {
   ,"미션 및 주문 진행도": ["Mission and order progress","ミッションと注文の進行状況","任务与订单进度"]
   ,"미션 내용 펼쳐 보기": ["Show mission details","ミッション詳細を表示","展开任务详情"]
 };
-const typedUiTranslations = uiTranslations as Record<string, [string,string,string]>;
+const typedUiTranslations = uiTranslations as unknown as Record<string, [string,string,string]>;
 export function tx(locale: Locale, korean: string): string {
   if (locale === 'ko') return korean;
   const translated = typedUiTranslations[korean];
