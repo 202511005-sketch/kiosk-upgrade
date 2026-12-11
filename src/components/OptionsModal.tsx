@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MenuItem, SelectedOptions } from '../types';
 import { OPTION_PRICES } from '../data';
-import { Locale, menuName } from '../i18n';
+import { Locale, menuName, tx } from '../i18n';
 import KioskTooltip from './KioskTooltip';
 import { X, Check } from 'lucide-react';
 import { playSound } from '../utils/audio';
@@ -62,7 +62,7 @@ export default function OptionsModal({
   useEffect(() => {
     if (!isOpen || !voiceEnabled || !voiceCommand || !menuItem) return;
     const command = voiceCommand.text.toLocaleLowerCase().replace(/[\\s.,!?]/g, '');
-    if (command.includes('취소') || command.includes('닫아')) {
+    if (command.includes(tx(locale, '취소')) || command.includes('닫아')) {
       onVoiceFeedback?.('메뉴 선택을 취소했어요.');
       onClose();
       return;
@@ -165,11 +165,11 @@ export default function OptionsModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5 flex items-center gap-1">
-                  <span className="text-terracotta font-bold">*</span> {locale === 'en' ? 'Temperature (Required)' : locale === 'ja' ? '温度（必須）' : locale === 'zh' ? '温度（必选）' : '컵 온도 선택 (필수)'}
+                  <span className="text-terracotta font-bold">*</span> {locale === 'en' ? 'Temperature (Required)' : locale === 'ja' ? '温度（必須）' : locale === 'zh' ? '温度（必选）' : tx(locale, '컵 온도 선택 (필수)')}
                 </label>
                 {isTutorial && (
                   <KioskTooltip 
-                    text="음료를 차갑게(아이스) 마실지, 따뜻하게(핫) 마실지 필수 선택하는 영역이에요." 
+                    text={tx(locale, '음료를 차갑게(아이스) 마실지, 따뜻하게(핫) 마실지 필수 선택하는 영역이에요.')} 
                     position="left" 
                   />
                 )}
@@ -186,7 +186,7 @@ export default function OptionsModal({
                         : 'bg-white border-uiborder text-wood/60 hover:bg-cream'
                     }`}
                   >
-                    <span className="text-lg">🧊</span> {locale === 'en' ? 'Iced (+₩0)' : locale === 'ja' ? 'アイス（+₩0）' : locale === 'zh' ? '冰（+₩0）' : '아이스 (+0원)'}
+                    <span className="text-lg">🧊</span> {locale === 'en' ? 'Iced (+₩0)' : locale === 'ja' ? 'アイス（+₩0）' : locale === 'zh' ? '冰（+₩0）' : tx(locale, '아이스 (+0원)')}
                     {temperature === 'ICE' && <Check size={16} className="text-white stroke-[3]" />}
                   </button>
                 )}
@@ -200,7 +200,7 @@ export default function OptionsModal({
                         : 'bg-white border-uiborder text-wood/60 hover:bg-cream'
                     }`}
                   >
-                    <span className="text-lg">🔥</span> {locale === 'en' ? 'Hot (+₩0)' : locale === 'ja' ? 'ホット（+₩0）' : locale === 'zh' ? '热（+₩0）' : '핫 (+0원)'}
+                    <span className="text-lg">🔥</span> {locale === 'en' ? 'Hot (+₩0)' : locale === 'ja' ? 'ホット（+₩0）' : locale === 'zh' ? '热（+₩0）' : tx(locale, '핫 (+0원)')}
                     {temperature === 'HOT' && <Check size={16} className="text-white stroke-[3]" />}
                   </button>
                 )}
@@ -212,10 +212,10 @@ export default function OptionsModal({
           {menuItem.allowedOptions.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5">{locale === 'en' ? 'Add-ons (Optional)' : locale === 'ja' ? '追加オプション（任意）' : locale === 'zh' ? '附加选项（可选）' : '추가 옵션 선택 (선택)'}</label>
+                <label className="text-sm font-black text-wood border-l-4 border-sage pl-2.5">{locale === 'en' ? 'Add-ons (Optional)' : locale === 'ja' ? '追加オプション（任意）' : locale === 'zh' ? '附加选项（可选）' : tx(locale, '추가 옵션 선택 (선택)')}</label>
                 {isTutorial && (
                   <KioskTooltip 
-                    text="샷 추가(커피 진하게)나 시럽 추가(달콤하게) 등 내 입맛에 맞게 조절하는 추가 옵션이에요." 
+                    text={tx(locale, '샷 추가(커피 진하게)나 시럽 추가(달콤하게) 등 내 입맛에 맞게 조절하는 추가 옵션이에요.')} 
                     position="left" 
                   />
                 )}
@@ -307,7 +307,7 @@ export default function OptionsModal({
             {isTutorial && (
               <div className="absolute -top-3 -right-3">
                 <KioskTooltip 
-                  text="선택한 옵션과 수량을 확인하고 장바구니에 담는 버튼이에요!" 
+                  text={tx(locale, '선택한 옵션과 수량을 확인하고 장바구니에 담는 버튼이에요!')} 
                   position="top" 
                 />
               </div>
