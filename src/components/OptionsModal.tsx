@@ -61,43 +61,44 @@ export default function OptionsModal({
   // Voice choices use the same temperature and add-on state as touch controls.
   useEffect(() => {
     if (!isOpen || !voiceEnabled || !voiceCommand || !menuItem) return;
-    const command = voiceCommand.text.toLocaleLowerCase().replace(/[\\s.,!?]/g, '');
-    if (command.includes(tx(locale, '취소')) || command.includes('닫아')) {
-      onVoiceFeedback?.('메뉴 선택을 취소했어요.');
+    const command = voiceCommand.text.toLocaleLowerCase().replace(/[\\s.,!?，。！？]/g, '');
+    const has = (...phrases: string[]) => phrases.some(phrase => command.includes(phrase));
+    if (has('취소','닫아','cancel','close','キャンセル','閉じる','取消','关闭')) {
+      onVoiceFeedback?.(locale === 'en' ? 'Selection cancelled.' : locale === 'ja' ? '選択をキャンセルしました。' : locale === 'zh' ? '已取消选择。' : '메뉴 선택을 취소했어요.');
       onClose();
       return;
     }
-    if (command.includes('아이스') && menuItem?.allowedTemperatures.includes('ICE')) {
+    if (has('아이스','iced','ice','アイス','冰','冷') && menuItem?.allowedTemperatures.includes('ICE')) {
       setTemperature('ICE');
-      onVoiceFeedback?.('아이스로 선택했어요. 다른 옵션이나 담아 줘라고 말씀해 주세요.');
+      onVoiceFeedback?.(locale === 'en' ? 'Iced selected. Choose options or say add to cart.' : locale === 'ja' ? 'アイスを選択しました。オプションを選ぶか、カートに追加と言ってください。' : locale === 'zh' ? '已选择冰饮。请继续选择选项或说加入购物车。' : '아이스로 선택했어요. 다른 옵션이나 담아 줘라고 말씀해 주세요.');
       return;
     }
-    if ((command.includes('핫') || command.includes('따뜻')) && menuItem?.allowedTemperatures.includes('HOT')) {
+    if (has('핫','따뜻','hot','ホット','热','熱') && menuItem?.allowedTemperatures.includes('HOT')) {
       setTemperature('HOT');
-      onVoiceFeedback?.('핫으로 선택했어요. 다른 옵션이나 담아 줘라고 말씀해 주세요.');
+      onVoiceFeedback?.(locale === 'en' ? 'Hot selected. Choose options or say add to cart.' : locale === 'ja' ? 'ホットを選択しました。オプションを選ぶか、カートに追加と言ってください。' : locale === 'zh' ? '已选择热饮。请继续选择选项或说加入购物车。' : '핫으로 선택했어요. 다른 옵션이나 담아 줘라고 말씀해 주세요.');
       return;
     }
-    if (command.includes('샷빼') || command.includes('샷없이')) {
+    if (has('샷빼','샷없이','no shot','without shot','ショットなし','不加浓缩','不要浓缩')) {
       setOptions(prev => ({ ...prev, shot: false }));
       onVoiceFeedback?.('샷 추가를 해제했어요.');
       return;
     }
-    if (command.includes('샷추가')) {
+    if (has('샷추가','extra shot','add shot','ショット追加','加浓缩')) {
       setOptions(prev => ({ ...prev, shot: true }));
       onVoiceFeedback?.('샷 추가를 선택했어요.');
       return;
     }
-    if (command.includes('시럽빼') || command.includes('시럽없이')) {
+    if (has('시럽빼','시럽없이','no syrup','without syrup','シロップなし','不加糖浆')) {
       setOptions(prev => ({ ...prev, syrup: false }));
       onVoiceFeedback?.('시럽 추가를 해제했어요.');
       return;
     }
-    if (command.includes('시럽추가')) {
+    if (has('시럽추가','add syrup','シロップ追加','加糖浆')) {
       setOptions(prev => ({ ...prev, syrup: true }));
       onVoiceFeedback?.('시럽 추가를 선택했어요.');
       return;
     }
-    if (command.includes('담아') || command.includes('확인') || command.includes('완료')) {
+    if (has('담아','확인','완료','add to cart','add it','confirm','done','カートに追加','追加','确定','加入购物车')) {
       onConfirm(temperature, options);
       return;
     }
