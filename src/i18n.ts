@@ -44,3 +44,352 @@ export function missionDescription(mission:any,locale:Locale):string {
  if(locale==='ko') return lead+items.join(' + ')+'를 담고, ['+membership+'] 단계를 거쳐, ['+payment+']로 최종 결제하세요!';
  return lead+items.join(' + ')+'; '+membership+'; '+payment+'.';
 }
+
+
+const uiTranslations: Record<string, [string,string,string]> = {
+  "메인으로": [
+    "Home",
+    "ホーム",
+    "主页"
+  ],
+  "소리 켜기": [
+    "Turn sound on",
+    "音をオン",
+    "开启声音"
+  ],
+  "소리 끄기": [
+    "Turn sound off",
+    "音をオフ",
+    "关闭声音"
+  ],
+  "주문 방식을 선택해 주세요 (Choose Dining Option)": [
+    "Choose dining option",
+    "飲食方法を選択してください",
+    "请选择用餐方式"
+  ],
+  "매장 컵 또는 머그잔 이용": [
+    "Reusable cup for dine-in",
+    "店内用カップを使用",
+    "使用店内杯具"
+  ],
+  "일회용 컵 및 친환경 비닐 캐리어팩": [
+    "Disposable cup and carrier bag",
+    "使い捨てカップと持ち帰り袋",
+    "一次性杯子和环保提袋"
+  ],
+  "화면 아무 곳이나 원하는 버튼을 가볍게 터치해 주세요.": [
+    "Tap the button you want on the screen.",
+    "画面上の希望するボタンをタップしてください。",
+    "轻触屏幕上想要的按钮。"
+  ],
+  "처음으로": [
+    "Back to start",
+    "最初に戻る",
+    "返回首页"
+  ],
+  "상태:": [
+    "Status:",
+    "状態：",
+    "状态："
+  ],
+  "🍽️ 매장": [
+    "🍽️ Dine in",
+    "🍽️ 店内",
+    "🍽️ 店内用餐"
+  ],
+  "🛍️ 포장": [
+    "🛍️ Takeout",
+    "🛍️ 持ち帰り",
+    "🛍️ 外带"
+  ],
+  "아이스고정": [
+    "Iced only",
+    "アイスのみ",
+    "仅限冰饮"
+  ],
+  "🛒 선택한 장바구니": [
+    "🛒 Your cart",
+    "🛒 カート",
+    "🛒 已选购物车"
+  ],
+  "담긴 상품이 없습니다. 위 메뉴판에서 음료를 담아보세요!": [
+    "Your cart is empty. Choose an item above!",
+    "カートは空です。上のメニューから商品を選んでください！",
+    "购物车为空。请从上方菜单选择商品！"
+  ],
+  "아이스": [
+    "Iced",
+    "アイス",
+    "冰"
+  ],
+  "핫": [
+    "Hot",
+    "ホット",
+    "热"
+  ],
+  "샷추가": [
+    "Extra shot",
+    "ショット追加",
+    "加浓缩"
+  ],
+  "시럽추가": [
+    "Add syrup",
+    "シロップ追加",
+    "加糖浆"
+  ],
+  "제거": [
+    "Remove",
+    "削除",
+    "移除"
+  ],
+  "총 결제금액": [
+    "Total",
+    "合計金額",
+    "总金额"
+  ],
+  "💳 결제하기 (Pay)": [
+    "💳 Checkout",
+    "💳 お会計",
+    "💳 去结账"
+  ],
+  "💳 결제 수단 선택 (Payment Method)": [
+    "💳 Choose payment method",
+    "💳 支払い方法を選択",
+    "💳 选择支付方式"
+  ],
+  "원하시는 결제 수단을 터치해 주세요 (Choose how to pay)": [
+    "Choose how you want to pay.",
+    "希望する支払い方法を選択してください。",
+    "请选择支付方式。"
+  ],
+  "현금 결제 (Cash)": [
+    "Cash",
+    "現金払い",
+    "现金支付"
+  ],
+  "지폐 투입": [
+    "Insert cash",
+    "紙幣を投入",
+    "投入纸币"
+  ],
+  "카드 결제 (Credit Card)": [
+    "Credit card",
+    "クレジットカード",
+    "银行卡"
+  ],
+  "IC 카드": [
+    "Insert card",
+    "ICカード",
+    "插入银行卡"
+  ],
+  "포인트 결제 (Points)": [
+    "Points",
+    "ポイント払い",
+    "积分支付"
+  ],
+  "바코드 스캔": [
+    "Scan barcode",
+    "バーコードをスキャン",
+    "扫描条码"
+  ],
+  "🎉 결제 완료": [
+    "🎉 Payment complete",
+    "🎉 支払い完了",
+    "🎉 支付完成"
+  ],
+  "💳 카드 결제": [
+    "💳 Card payment",
+    "💳 カード払い",
+    "💳 银行卡支付"
+  ],
+  "💵 현금 결제": [
+    "💵 Cash payment",
+    "💵 現金払い",
+    "💵 现金支付"
+  ],
+  "📱 포인트 결제": [
+    "📱 Points payment",
+    "📱 ポイント払い",
+    "📱 积分支付"
+  ],
+  "주문이 주방으로 전송되었습니다!": [
+    "Your order has been sent to the kitchen!",
+    "注文がキッチンに送信されました！",
+    "订单已发送至厨房！"
+  ],
+  "리더기에 카드를 삽입해 주세요": [
+    "Please insert your card into the reader.",
+    "カードリーダーにカードを挿入してください。",
+    "请将银行卡插入读卡器。"
+  ],
+  "지폐 투입구에 현금을 넣어주세요": [
+    "Please insert cash into the slot.",
+    "紙幣投入口に現金を入れてください。",
+    "请将现金放入纸币入口。"
+  ],
+  "바코드 리더기에 바코드를 대주세요": [
+    "Hold the barcode up to the scanner.",
+    "バーコードをスキャナーにかざしてください。",
+    "请将条码对准扫描器。"
+  ],
+  "도전 결과 리포트": [
+    "Challenge results",
+    "チャレンジ結果",
+    "挑战结果"
+  ],
+  "미션 성공 조건과 내 주문 상태 비교 분석": [
+    "Compare your order with the mission requirements",
+    "ミッション条件と注文内容を比較",
+    "比较任务要求与订单状态"
+  ],
+  "최종 도전 점수": [
+    "Final score",
+    "最終スコア",
+    "最终挑战分数"
+  ],
+  "최고 기록 경신!": [
+    "New high score!",
+    "最高記録更新！",
+    "打破最高纪录！"
+  ],
+  "단계별 미션 달성율": [
+    "Mission progress by step",
+    "ステップ別ミッション達成率",
+    "各阶段任务完成率"
+  ],
+  "1단계: 식사 방식 선택": [
+    "Step 1: Dining option",
+    "ステップ1：飲食方法",
+    "第1步：用餐方式"
+  ],
+  "2단계: 메뉴/옵션/수량 정확히 담기": [
+    "Step 2: Correct items and options",
+    "ステップ2：商品・オプション・数量",
+    "第2步：正确选择商品和选项"
+  ],
+  "3단계: 멤버십 적립 미션 수행": [
+    "Step 3: Membership points",
+    "ステップ3：会員ポイント",
+    "第3步：会员积分"
+  ],
+  "4단계: 지정된 결제수단 클릭": [
+    "Step 4: Select payment method",
+    "ステップ4：支払い方法",
+    "第4步：选择支付方式"
+  ],
+  "5단계: 결제 완료": [
+    "Step 5: Complete payment",
+    "ステップ5：支払い完了",
+    "第5步：完成支付"
+  ],
+  "장바구니 미정합 경고": [
+    "Cart does not match",
+    "カート内容が一致しません",
+    "购物车内容不匹配"
+  ],
+  "오늘의 미션과 다릅니다.": [
+    "It does not match today's mission.",
+    "今日のミッションと一致しません。",
+    "与今日任务不符。"
+  ],
+  "🙋‍♀️ 뒤로가서 고치기": [
+    "🙋‍♀️ Go back and edit",
+    "🙋‍♀️ 戻って修正",
+    "🙋‍♀️ 返回修改"
+  ],
+  "💸 그냥 결제할래요": [
+    "💸 Continue to payment",
+    "💸 このまま支払う",
+    "💸 仍然结账"
+  ],
+  "튜토리얼 완료!": [
+    "Tutorial complete!",
+    "チュートリアル完了！",
+    "教程完成！"
+  ],
+  "본게임 난이도 선택": [
+    "Choose challenge difficulty",
+    "難易度を選択",
+    "选择挑战难度"
+  ],
+  "원하는 난이도를 선택하여 도전을 시작하세요!": [
+    "Choose a difficulty to start.",
+    "難易度を選んで開始してください。",
+    "选择难度并开始挑战。"
+  ],
+  "이지 모드 (Easy)": [
+    "Easy mode",
+    "イージーモード",
+    "简单模式"
+  ],
+  "랜덤 메뉴 1개 주문 (수량 1개 고정)": [
+    "Order one random item (quantity fixed at 1)",
+    "ランダム商品を1つ注文（数量1固定）",
+    "点一份随机商品（数量固定为1）"
+  ],
+  "하드 모드 (Hard)": [
+    "Hard mode",
+    "ハードモード",
+    "困难模式"
+  ],
+  "여러 메뉴 + 복잡한 옵션 조합 주문": [
+    "Order multiple items with complex options",
+    "複数商品と複雑なオプションを注文",
+    "点多种商品并组合复杂选项"
+  ],
+  "취소 (Go back)": [
+    "Cancel",
+    "キャンセル",
+    "取消"
+  ],
+  "멤버십 포인트 적립": [
+    "Membership points",
+    "会員ポイント",
+    "会员积分"
+  ],
+  "주문 결제 전에 멤버십 포인트를 적립하시겠습니까?": [
+    "Would you like to collect membership points before paying?",
+    "支払い前に会員ポイントを貯めますか？",
+    "付款前要累积会员积分吗？"
+  ],
+  "📞 휴대폰 번호 입력하여 적립": [
+    "📞 Enter phone number to collect points",
+    "📞 電話番号を入力してポイントを貯める",
+    "📞 输入手机号累积积分"
+  ],
+  "🙅‍♂️ 적립 안함 (취소)": [
+    "🙅‍♂️ Do not collect points",
+    "🙅‍♂️ ポイントを貯めない",
+    "🙅‍♂️ 不累积积分"
+  ],
+  "멤버십 적립 번호 입력": [
+    "Enter membership number",
+    "会員番号を入力",
+    "输入会员号码"
+  ],
+  "실제 전화번호 대신 임의의 연습용 번호를 입력해 주세요.": [
+    "Enter a made-up practice number, not your real phone number.",
+    "実際の電話番号ではなく練習用の番号を入力してください。",
+    "请输入虚构的练习号码，不要使用真实手机号。"
+  ],
+  "지우기": [
+    "Clear",
+    "消去",
+    "清除"
+  ],
+  "✨ 적립 완료 (Confirm)": [
+    "✨ Confirm points",
+    "✨ ポイントを確定",
+    "✨ 确认积分"
+  ],
+  "미션 불일치! (Mission Failed)": [
+    "Mission mismatch!",
+    "ミッション不一致！",
+    "任务不匹配！"
+  ]
+};
+export function tx(locale: Locale, korean: string): string {
+  if (locale === 'ko') return korean;
+  const translated = uiTranslations[korean];
+  return translated ? translated[locale === 'en' ? 0 : locale === 'ja' ? 1 : 2] : korean;
+}
