@@ -400,8 +400,8 @@ export default function VoiceAccessibility(props: Props) {
         matcha_roll: ['말차롤케이크','말차롤']
       };
       const matches = MENU_ITEMS.filter(item => {
-        const name = item.name.replace(/\s/g, '').toLocaleLowerCase();
-        return text.includes(name) || (aliases[item.id] || []).some(alias => text.includes(alias.replace(/\s/g, '')));
+        const name = menuName(item.id, props.locale || 'ko', item.name).replace(/\s/g, '').toLocaleLowerCase();
+        return text.includes(name) || text.includes(item.name.replace(/\s/g, '').toLocaleLowerCase()) || (aliases[item.id] || []).some(alias => text.includes(alias.replace(/\s/g, '')));
       });
       if (matches.length === 1) {
         props.onSetVoiceQuantity?.(quantity);
