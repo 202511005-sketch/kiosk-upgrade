@@ -222,8 +222,67 @@ export default function VoiceAccessibility(props: Props) {
   };
 
   const processCommand = (raw: string) => {
-    const text = raw.toLocaleLowerCase().replace(/[\s.,!?]/g, '');
-    const has = (...words: string[]) => words.some(word => text.includes(word));
+    const text = raw.toLocaleLowerCase().replace(/[\\s.,!?，。！？]/g, '');
+    const aliases: Record<string, string[]> = {
+      '음성종료': ['stop voice','stop listening','voice off','音声終了','聞き取り終了','关闭语音','停止聆听'],
+      '다시안내': ['repeat','say again','もう一度','再说一次'],
+      '도움말': ['help','ヘルプ','帮助'],
+      '다시설명': ['explain again','もう一度説明','重新解释'],
+      '튜토리얼': ['tutorial','チュートリアル','教程'],
+      '초보자': ['beginner','初心者','新手'],
+      '자유연습': ['free practice','practice mode','自由練習','自由练习'],
+      '연습모드': ['practice mode','練習モード','练习模式'],
+      '실전': ['challenge','game','チャレンジ','挑战','实战'],
+      '본게임': ['main game','本番','正式游戏'],
+      '도전': ['challenge','チャレンジ','挑战'],
+      '이지': ['easy','簡単','イージー','简单'],
+      '쉬움': ['easy','簡単','简单'],
+      '하드': ['hard','難しい','ハード','困难'],
+      '어려움': ['hard','難しい','困难'],
+      '그냥결제': ['continue payment','pay anyway','このまま支払う','继续付款'],
+      '계속결제': ['continue checkout','支払いを続ける','继续结账'],
+      '뒤로': ['back','go back','戻る','返回'],
+      '수정': ['edit','change','修正','修改'],
+      '취소': ['cancel','キャンセル','取消'],
+      '적립안함': ['no points','skip points','ポイント不要','不累积积分','不积分'],
+      '안할래': ['no thanks','結構です','不用了'],
+      '적립': ['collect points','ポイントを貯める','累积积分'],
+      '휴대폰': ['phone','mobile','電話','手机'],
+      '전화번호': ['phone number','電話番号','电话号码'],
+      '포인트': ['points','ポイント','积分'],
+      '확인': ['confirm','done','確認','确定'],
+      '완료': ['complete','done','完了','完成'],
+      '처음': ['home','start over','最初','首页'],
+      '메인': ['home','main menu','メイン','主页'],
+      '새주문': ['new order','新しい注文','新订单'],
+      '매장': ['dine in','eat here','店内','堂食'],
+      '먹고가': ['eat here','店内で食べる','在店内吃'],
+      '포장': ['takeout','take away','持ち帰り','外带'],
+      '장바구니확인': ['show cart','cart','カート','购物车'],
+      '주문내역': ['order summary','注文内容','订单详情'],
+      '결제': ['pay','checkout','支払い','结账','付款'],
+      '다음단계': ['next','next step','次へ','下一步'],
+      '커피': ['coffee','コーヒー','咖啡'],
+      '에이드': ['ade','lemonade','ソーダ','果汁饮料'],
+      '티메뉴': ['tea','お茶','茶'],
+      '음료': ['drink','beverage','飲み物','饮料'],
+      '디저트': ['dessert','デザート','甜点'],
+      '현금': ['cash','現金','现金'],
+      '카드': ['card','credit card','カード','银行卡'],
+      '신용': ['credit','クレジット','信用卡'],
+      '바코드': ['barcode','バーコード','条码'],
+      '큐알': ['qr','qr code','二维码'],
+      '넣었': ['inserted','入れた','已插入'],
+      '삽입': ['insert','挿入','插入'],
+      '투입': ['insert cash','投入','投币'],
+      '스캔': ['scan','スキャン','扫描'],
+      '읽었': ['scanned','読み取った','已扫描']
+    };
+    const has = (...words: string[]) => words.some(word =>
+      [word, ...(aliases[word] || [])].some(candidate =>
+        text.includes(candidate.toLocaleLowerCase().replace(/[\\s.,!?，。！？]/g, ''))
+      )
+    );
     const fakeEvent = { clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 };
 
     if (has('음성종료', '음성끄기', '그만들을게', '그만해')) { stop(); return; }
