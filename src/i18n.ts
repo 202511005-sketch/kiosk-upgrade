@@ -46,7 +46,7 @@ export function missionDescription(mission:any,locale:Locale):string {
 }
 
 
-const uiTranslations: Record<string, [string,string,string]> = {
+const uiTranslations = {
   "메인으로": [
     "Home",
     "ホーム",
@@ -388,8 +388,9 @@ const uiTranslations: Record<string, [string,string,string]> = {
     "任务不匹配！"
   ]
 };
+const typedUiTranslations = uiTranslations as Record<string, [string,string,string]>;
 export function tx(locale: Locale, korean: string): string {
   if (locale === 'ko') return korean;
-  const translated = uiTranslations[korean];
+  const translated = typedUiTranslations[korean];
   return translated ? translated[locale === 'en' ? 0 : locale === 'ja' ? 1 : 2] : korean;
 }
