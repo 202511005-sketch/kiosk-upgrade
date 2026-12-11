@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CartItem, Category, GameMode, KioskStep, MenuItem, Mission } from '../types';
 import { MENU_ITEMS } from '../data';
-import { Locale } from '../i18n';
+import { Locale, menuName, tx } from '../i18n';
 
 type PaymentMethod = 'CASH' | 'CARD' | 'POINT';
 
@@ -124,8 +124,8 @@ export default function VoiceAccessibility(props: Props) {
     try {
       const recognition = new Recognition();
       recognition.lang = speechLocale;
-      recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       recognition.onstart = () => {
         startedRef.current = true;
@@ -134,8 +134,16 @@ export default function VoiceAccessibility(props: Props) {
         setStatusText('듣고 있어요. 말씀해 주세요.');
       };
       recognition.onresult = (event: any) => {
-        const transcript = event.results?.[0]?.[0]?.transcript;
-        if (transcript) commandRef.current(transcript);
+        let finalTranscript = '';
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          const transcript = result?.[0]?.transcript || '';
+          if (result.isFinal) finalTranscript += transcript;
+          else interimTranscript += transcript;
+        }
+        if (interimTranscript) setStatusText((props.locale === 'en' ? 'Hearing: ' : props.locale === 'ja' ? '認識中：' : props.locale === 'zh' ? '正在识别：' : '인식 중: ') + interimTranscript);
+        if (finalTranscript.trim()) commandRef.current(finalTranscript.trim());
       };
       recognition.onerror = (event: any) => {
         setListening(false);
@@ -200,7 +208,7 @@ export default function VoiceAccessibility(props: Props) {
     } else if (s.kioskStep === 1) {
       speak('매장에서 드시겠어요, 포장하시겠어요? 매장 또는 포장이라고 말씀해 주세요.');
     } else if (s.kioskStep === 2) {
-      const names = MENU_ITEMS.filter(item => item.category === s.selectedCategory).map(item => item.name).join(', ');
+      const names = MENU_ITEMS.filter(item => item.category === s.selectedCategory).map(item => menuName(item.id, props.locale || 'ko', item.name)).join(', ');
       speak('현재 메뉴는 ' + names + '입니다. 원하는 메뉴 이름을 말씀해 주세요.');
     } else if (s.kioskStep === 4) {
       speak('결제 수단을 선택해 주세요. 현금, 카드, 포인트 중 하나를 말씀해 주세요.');
@@ -442,12 +450,12 @@ export default function VoiceAccessibility(props: Props) {
         type="button"
         onClick={toggle}
         aria-pressed={enabled}
-        aria-label={enabled ? '음성 주문 모드 종료' : '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.'}
+        aria-label={enabled ? tx(props.locale || 'ko', '음성 주문 모드 종료') : tx(props.locale || 'ko', '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.')}
         className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg transition-transform active:scale-95"
         style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))' }}
       >
         <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
-        <span>{enabled ? (listening ? '듣는 중 · 종료' : '음성 종료') : '음성 주문'}</span>
+        <span>{enabled ? (listening ? (props.locale === 'en' ? 'Listening · Stop' : props.locale === 'ja' ? '聞き取り中 · 終了' : props.locale === 'zh' ? '正在聆听 · 停止' : '듣는 중 · 종료') : (props.locale === 'en' ? 'Stop voice' : props.locale === 'ja' ? '音声終了' : props.locale === 'zh' ? '关闭语音' : '음성 종료')) : (props.locale === 'en' ? 'Voice order' : props.locale === 'ja' ? '音声注文' : props.locale === 'zh' ? '语音点餐' : '음성 주문')}</span>
       </button>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
     </>
