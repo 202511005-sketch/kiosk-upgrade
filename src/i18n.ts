@@ -387,6 +387,19 @@ const uiTranslations = {
     "ミッション不一致！",
     "任务不匹配！"
   ]
+  ,"컵 온도 선택 (필수)": ["Choose temperature (Required)","カップの温度を選択（必須）","选择饮品温度（必选）"]
+  ,"추가 옵션 선택 (선택)": ["Add-ons (Optional)","追加オプション（任意）","附加选项（可选）"]
+  ,"아이스 (+0원)": ["Iced (+₩0)","アイス（+₩0）","冰（+₩0）"]
+  ,"핫 (+0원)": ["Hot (+₩0)","ホット（+₩0）","热（+₩0）"]
+  ,"취소": ["Cancel","キャンセル","取消"]
+  ,"기본 금액: ": ["Base price: ","基本料金：","基础价格："]
+  ,"옵션 추가: +": ["Add-ons: +","オプション追加：+","附加选项：+"]
+  ,"음료를 차갑게(아이스) 마실지, 따뜻하게(핫) 마실지 필수 선택하는 영역이에요.": ["Choose whether you want your drink iced or hot.","飲み物をアイスかホットから選択します。","请选择冰饮或热饮。"]
+  ,"샷 추가(커피 진하게)나 시럽 추가(달콤하게) 등 내 입맛에 맞게 조절하는 추가 옵션이에요.": ["Customize your drink with an extra shot or syrup.","エスプレッソショットやシロップを追加できます。","可以添加浓缩咖啡或糖浆来定制饮品。"]
+  ,"선택한 옵션과 수량을 확인하고 장바구니에 담는 버튼이에요!": ["Review your options and add the item to your cart.","オプションと数量を確認してカートに追加します。","确认选项和数量后加入购物车。"]
+  ,"오늘의 미션을 확인해 주세요.": ["Please check today's mission.","今日のミッションを確認してください。","请查看今日任务。"]
+  ,"미션 및 주문 진행도": ["Mission and order progress","ミッションと注文の進行状況","任务与订单进度"]
+  ,"미션 내용 펼쳐 보기": ["Show mission details","ミッション詳細を表示","展开任务详情"]
 };
 const typedUiTranslations = uiTranslations as Record<string, [string,string,string]>;
 export function tx(locale: Locale, korean: string): string {
