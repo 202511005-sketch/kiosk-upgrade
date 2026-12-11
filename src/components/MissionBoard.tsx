@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mission, GameMode } from '../types';
-import { Locale, t, missionDescription } from '../i18n';
+import { Locale, t, missionDescription, tx } from '../i18n';
 import { Trophy, CheckCircle, Circle, ChevronDown, ChevronUp, Target } from 'lucide-react';
 
 interface MissionBoardProps {
@@ -16,11 +16,11 @@ export default function MissionBoard({ mission, mode, score, completedSteps, loc
   const stepLabels = t(locale, 'steps');
   const description = mode === 'PRACTICE'
     ? t(locale, 'practiceGuide')
-    : mission ? missionDescription(mission, locale) : '오늘의 미션을 확인해 주세요.';
+    : mission ? missionDescription(mission, locale) : tx(locale, '오늘의 미션을 확인해 주세요.');
   const doneCount = completedSteps.filter(Boolean).length;
 
   return (
-    <section className="sticky top-0 z-40 rounded-b-2xl border-b-2 border-uiborder bg-cream/95 shadow-sm backdrop-blur-md" aria-label="미션 및 주문 진행도">
+    <section className="sticky top-0 z-40 rounded-b-2xl border-b-2 border-uiborder bg-cream/95 shadow-sm backdrop-blur-md" aria-label={tx(locale, "미션 및 주문 진행도")}>
       <div className="mx-auto max-w-xl p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -39,7 +39,7 @@ export default function MissionBoard({ mission, mode, score, completedSteps, loc
           {mode === 'GAME' && (
             <div className="flex shrink-0 items-center gap-1 rounded-full bg-wood px-2.5 py-1 text-xs font-bold text-white">
               <Trophy size={13} />
-              {score}/50점
+              {score}{locale === 'en' ? '/50 pts' : locale === 'ja' ? '/50点' : locale === 'zh' ? '/50分' : '/50점'}
             </div>
           )}
           <button
@@ -59,7 +59,7 @@ export default function MissionBoard({ mission, mode, score, completedSteps, loc
             type="button"
             onClick={() => setExpanded(true)}
             className="mt-2 block w-full truncate rounded-lg bg-mission-bg px-3 py-2 text-left text-xs font-bold text-[#856404]"
-            aria-label="미션 내용 펼쳐 보기"
+            aria-label={tx(locale, "미션 내용 펼쳐 보기")}
           >
             🎯 {description}
           </button>
