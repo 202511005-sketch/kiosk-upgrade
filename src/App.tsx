@@ -784,7 +784,7 @@ export default function App() {
         <button
           onClick={toggleMute}
           className="p-2 bg-white border border-gray-200 rounded-full shadow-sm hover:bg-gray-100 transition-colors cursor-pointer text-gray-600"
-          title={muted ? '소리 켜기' : '소리 끄기'}
+          title={muted ? tx(locale, "소리 켜기") : tx(locale, "소리 끄기")}
           id="sound-toggle-btn"
         >
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -952,7 +952,7 @@ export default function App() {
                               </div>
                               <div>
                                 <div className={`text-lg font-extrabold font-jua ${(isEatInActive || isEatInTarget) ? 'text-white' : 'text-wood'}`}>{diningLabel('EAT_IN', locale)}</div>
-                                <div className={`text-xs font-semibold ${(isEatInActive || isEatInTarget) ? 'text-white/80' : 'text-wood-light'}`}>매장 컵 또는 머그잔 이용</div>
+                                <div className={`text-xs font-semibold ${(isEatInActive || isEatInTarget) ? 'text-white/80' : 'text-wood-light'}`}>{tx(locale, "매장 컵 또는 머그잔 이용")}</div>
                               </div>
                               {isEatInTarget && (
                                 <div className="absolute -top-2 -right-2 w-7 h-7 bg-[#4A90E2] text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white shadow-md animate-bounce z-10">
@@ -991,7 +991,7 @@ export default function App() {
                               </div>
                               <div>
                                 <div className={`text-lg font-extrabold font-jua ${(isTakeOutActive || isTakeOutTarget) ? 'text-white' : 'text-wood'}`}>{diningLabel('TAKE_OUT', locale)}</div>
-                                <div className={`text-xs font-semibold ${(isTakeOutActive || isTakeOutTarget) ? 'text-white/80' : 'text-wood-light'}`}>일회용 컵 및 친환경 비닐 캐리어팩</div>
+                                <div className={`text-xs font-semibold ${(isTakeOutActive || isTakeOutTarget) ? 'text-white/80' : 'text-wood-light'}`}>{tx(locale, "일회용 컵 및 친환경 비닐 캐리어팩")}</div>
                               </div>
                               {isTakeOutTarget && (
                                 <div className="absolute -top-2 -right-2 w-7 h-7 bg-[#4A90E2] text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white shadow-md animate-bounce z-10">
@@ -1042,9 +1042,9 @@ export default function App() {
                         처음으로
                       </button>
                       <div className="flex items-center gap-1 bg-white border border-uiborder px-2.5 py-0.5 rounded-full shadow-sm text-wood text-[10px] font-bold">
-                        <span>상태:</span>
+                        <span>{tx(locale, "상태:")}</span>
                         <strong className="text-wood">
-                          {diningType === 'EAT_IN' ? '🍽️ 매장' : '🛍️ 포장'}
+                          {diningType === 'EAT_IN' ? tx(locale, "🍽️ 매장") : tx(locale, "🛍️ 포장")}
                         </strong>
                       </div>
                     </div>
@@ -1132,10 +1132,10 @@ export default function App() {
 
                               {/* Constraints Badges on cards */}
                               {item.id === 'lemonade' && (
-                                <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-blue-100 border border-blue-200 text-blue-700 px-1 py-0.5 rounded">아이스고정</span>
+                                <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-blue-100 border border-blue-200 text-blue-700 px-1 py-0.5 rounded">{tx(locale, "아이스고정")}</span>
                               )}
                               {item.id === 'icedtea' && (
-                                <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-blue-100 border border-blue-200 text-blue-700 px-1 py-0.5 rounded">아이스고정</span>
+                                <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-blue-100 border border-blue-200 text-blue-700 px-1 py-0.5 rounded">{tx(locale, "아이스고정")}</span>
                               )}
 
                               {isTarget && (
@@ -1164,7 +1164,7 @@ export default function App() {
                       {/* Cart Title & Help */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-wood">🛒 선택한 장바구니</span>
+                          <span className="text-xs font-black text-wood">{tx(locale, "🛒 선택한 장바구니")}</span>
                           <span className="bg-terracotta text-white rounded-full text-[10px] font-bold px-1.5 py-0.2 shrink-0">
                             {cart.reduce((sum, item) => sum + item.quantity, 0)}
                           </span>
@@ -1189,9 +1189,9 @@ export default function App() {
                         ) : (
                           cart.map((item) => {
                             const extraLabel = [
-                              item.temperature ? (item.temperature === 'ICE' ? '아이스' : '핫') : null,
-                              item.options.shot ? '샷추가' : null,
-                              item.options.syrup ? '시럽추가' : null,
+                              item.temperature ? (item.temperature === 'ICE' ? tx(locale, "아이스") : tx(locale, "핫")) : null,
+                              item.options.shot ? tx(locale, "샷추가") : null,
+                              item.options.syrup ? tx(locale, "시럽추가") : null,
                             ]
                               .filter(Boolean)
                               .join('/');
@@ -1245,7 +1245,7 @@ export default function App() {
                                   <button
                                     onClick={() => handleDeleteCartItem(item.id)}
                                     className="p-1 hover:bg-terracotta/10 text-terracotta rounded-full cursor-pointer"
-                                    title="제거"
+                                    title=tx(locale, "제거")
                                   >
                                     <Trash2 size={12} />
                                   </button>
@@ -1259,7 +1259,7 @@ export default function App() {
                       {/* Total and Giant Pay Button */}
                       <div className="flex items-center justify-between gap-2.5">
                         <div className="text-left">
-                          <span className="text-[10px] text-wood-light font-black uppercase tracking-wider block">총 결제금액</span>
+                          <span className="text-[10px] text-wood-light font-black uppercase tracking-wider block">{tx(locale, "총 결제금액")}</span>
                           <strong className="text-xl font-black text-wood font-mono tracking-tight leading-none">
                             {totalCartPrice.toLocaleString()}원
                           </strong>
@@ -1277,7 +1277,7 @@ export default function App() {
                             }`}
                           >
                             <CreditCard size={15} />
-                            <span>💳 결제하기 (Pay)</span>
+                            <span>{tx(locale, "💳 결제하기 (Pay)")}</span>
                           </button>
 
                           {gameMode === 'TUTORIAL' && cart.length > 0 && (
@@ -1330,9 +1330,9 @@ export default function App() {
                       >
                         <div className="flex items-center gap-4">
                           <span className="text-3xl">💵</span>
-                          <span className="text-sm sm:text-base font-black text-wood font-jua">현금 결제 (Cash)</span>
+                          <span className="text-sm sm:text-base font-black text-wood font-jua">{tx(locale, "현금 결제 (Cash)")}</span>
                         </div>
-                        <span className="text-[10px] bg-wood/5 border border-uiborder text-wood-light font-bold px-2.5 py-1 rounded-full group-hover:bg-wood group-hover:text-white transition-colors">지폐 투입</span>
+                        <span className="text-[10px] bg-wood/5 border border-uiborder text-wood-light font-bold px-2.5 py-1 rounded-full group-hover:bg-wood group-hover:text-white transition-colors">{tx(locale, "지폐 투입")}</span>
                       </button>
 
                       {/* Card option */}
@@ -1342,9 +1342,9 @@ export default function App() {
                       >
                         <div className="flex items-center gap-4">
                           <span className="text-3xl">💳</span>
-                          <span className="text-sm sm:text-base font-black text-wood font-jua">카드 결제 (Credit Card)</span>
+                          <span className="text-sm sm:text-base font-black text-wood font-jua">{tx(locale, "카드 결제 (Credit Card)")}</span>
                         </div>
-                        <span className="text-[10px] bg-[#4A90E2]/10 border border-[#4A90E2]/30 text-[#4A90E2] font-bold px-2.5 py-1 rounded-full group-hover:bg-[#4A90E2] group-hover:text-white transition-colors">IC 카드</span>
+                        <span className="text-[10px] bg-[#4A90E2]/10 border border-[#4A90E2]/30 text-[#4A90E2] font-bold px-2.5 py-1 rounded-full group-hover:bg-[#4A90E2] group-hover:text-white transition-colors">{tx(locale, "IC 카드")}</span>
                       </button>
 
                       {/* Point option */}
@@ -1354,9 +1354,9 @@ export default function App() {
                       >
                         <div className="flex items-center gap-4">
                           <span className="text-3xl">📱</span>
-                          <span className="text-sm sm:text-base font-black text-wood font-jua">포인트 결제 (Points)</span>
+                          <span className="text-sm sm:text-base font-black text-wood font-jua">{tx(locale, "포인트 결제 (Points)")}</span>
                         </div>
-                        <span className="text-[10px] bg-sage/10 border border-sage/30 text-sage font-bold px-2.5 py-1 rounded-full group-hover:bg-sage group-hover:text-white transition-colors">바코드 스캔</span>
+                        <span className="text-[10px] bg-sage/10 border border-sage/30 text-sage font-bold px-2.5 py-1 rounded-full group-hover:bg-sage group-hover:text-white transition-colors">{tx(locale, "바코드 스캔")}</span>
                       </button>
                     </div>
 
@@ -1379,15 +1379,15 @@ export default function App() {
                     {/* Header */}
                     <div className="text-center py-2">
                       <h2 className="text-xl font-bold text-wood font-jua">
-                        {paymentCompleted ? '🎉 결제 완료' : (
-                          selectedPaymentMethod === 'CARD' ? '💳 카드 결제' :
-                          selectedPaymentMethod === 'CASH' ? '💵 현금 결제' : '📱 포인트 결제'
+                        {paymentCompleted ? tx(locale, "🎉 결제 완료") : (
+                          selectedPaymentMethod === 'CARD' ? tx(locale, "💳 카드 결제") :
+                          selectedPaymentMethod === 'CASH' ? tx(locale, "💵 현금 결제") : tx(locale, "📱 포인트 결제")
                         )}
                       </h2>
                       <p className="text-xs text-wood-light font-bold">
-                        {paymentCompleted ? '주문이 주방으로 전송되었습니다!' : (
-                          selectedPaymentMethod === 'CARD' ? '리더기에 카드를 삽입해 주세요' :
-                          selectedPaymentMethod === 'CASH' ? '지폐 투입구에 현금을 넣어주세요' : '바코드 리더기에 바코드를 대주세요'
+                        {paymentCompleted ? tx(locale, "주문이 주방으로 전송되었습니다!") : (
+                          selectedPaymentMethod === 'CARD' ? tx(locale, "리더기에 카드를 삽입해 주세요") :
+                          selectedPaymentMethod === 'CASH' ? tx(locale, "지폐 투입구에 현금을 넣어주세요") : tx(locale, "바코드 리더기에 바코드를 대주세요")
                         )}
                       </p>
                     </div>
@@ -1742,7 +1742,7 @@ export default function App() {
 
             {/* Live Score Display */}
             <div className="w-full py-5 bg-mission-bg border-2 border-[#F3E5AB] rounded-2xl relative shadow-sm">
-              <span className="text-[10px] text-wood font-black block uppercase tracking-wider">최종 도전 점수</span>
+              <span className="text-[10px] text-wood font-black block uppercase tracking-wider">{tx(locale, "최종 도전 점수")}</span>
               <strong className="text-5xl font-black text-terracotta font-jua block tracking-tight my-1">
                 {score}점
               </strong>
@@ -1759,7 +1759,7 @@ export default function App() {
               {score === bestScore && score > 0 && (
                 <div className="absolute -top-3.5 -right-3 bg-terracotta text-white font-black text-[10px] px-3 py-1 rounded-full shadow-md border border-terracotta/20 rotate-12 flex items-center gap-1 animate-pulse">
                   <Sparkles size={11} />
-                  <span>최고 기록 경신!</span>
+                  <span>{tx(locale, "최고 기록 경신!")}</span>
                 </div>
               )}
             </div>
@@ -1780,7 +1780,7 @@ export default function App() {
                     ) : (
                       <BadgeAlert size={15} className="text-terracotta shrink-0" />
                     )}
-                    <span className="font-bold text-wood">1단계: 식사 방식 선택</span>
+                    <span className="font-bold text-wood">{tx(locale, "1단계: 식사 방식 선택")}</span>
                   </div>
                   <span className={`font-bold font-mono ${completedSteps[0] ? 'text-sage' : 'text-terracotta'}`}>
                     {completedSteps[0] ? '+10점 (성공)' : '+0점 (실패)'}
@@ -1795,7 +1795,7 @@ export default function App() {
                     ) : (
                       <BadgeAlert size={15} className="text-terracotta shrink-0" />
                     )}
-                    <span className="font-bold text-wood">2단계: 메뉴/옵션/수량 정확히 담기</span>
+                    <span className="font-bold text-wood">{tx(locale, "2단계: 메뉴/옵션/수량 정확히 담기")}</span>
                   </div>
                   <span className={`font-bold font-mono ${completedSteps[1] ? 'text-sage' : 'text-terracotta'}`}>
                     {completedSteps[1] ? '+10점 (성공)' : '+0점 (실패)'}
@@ -1810,7 +1810,7 @@ export default function App() {
                     ) : (
                       <BadgeAlert size={15} className="text-terracotta shrink-0" />
                     )}
-                    <span className="font-bold text-wood">3단계: 멤버십 적립 미션 수행</span>
+                    <span className="font-bold text-wood">{tx(locale, "3단계: 멤버십 적립 미션 수행")}</span>
                   </div>
                   <span className={`font-bold font-mono ${completedSteps[2] ? 'text-sage' : 'text-terracotta'}`}>
                     {completedSteps[2] ? '+10점 (성공)' : '+0점 (실패)'}
@@ -1825,7 +1825,7 @@ export default function App() {
                     ) : (
                       <BadgeAlert size={15} className="text-terracotta shrink-0" />
                     )}
-                    <span className="font-bold text-wood">4단계: 지정된 결제수단 클릭</span>
+                    <span className="font-bold text-wood">{tx(locale, "4단계: 지정된 결제수단 클릭")}</span>
                   </div>
                   <span className={`font-bold font-mono ${completedSteps[3] ? 'text-sage' : 'text-terracotta'}`}>
                     {completedSteps[3] ? '+10점 (성공)' : '+0점 (실패)'}
@@ -1840,7 +1840,7 @@ export default function App() {
                     ) : (
                       <BadgeAlert size={15} className="text-terracotta shrink-0" />
                     )}
-                    <span className="font-bold text-wood">5단계: 결제 완료</span>
+                    <span className="font-bold text-wood">{tx(locale, "5단계: 결제 완료")}</span>
                   </div>
                   <span className={`font-bold font-mono ${completedSteps[4] ? 'text-sage' : 'text-terracotta'}`}>
                     {completedSteps[4] ? '+10점 (성공)' : '+0점 (실패)'}
@@ -1907,9 +1907,9 @@ export default function App() {
             </div>
             
             <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-wood font-jua">장바구니 미정합 경고</h3>
+              <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "장바구니 미정합 경고")}</h3>
               <p className="text-xs text-wood-light leading-normal px-2 font-bold">
-                앗! 현재 장바구니에 담긴 내역이 <strong>오늘의 미션과 다릅니다.</strong><br />
+                앗! 현재 장바구니에 담긴 내역이 <strong>{tx(locale, "오늘의 미션과 다릅니다.")}</strong><br />
                 {gameMode === 'TUTORIAL'
                   ? '뒤로 가서 메뉴, 옵션, 수량을 수정한 뒤 다시 결제를 눌러 주세요.'
                   : '이대로 결제를 진행하면 메뉴 주문 단계 점수를 획득할 수 없어요.'}
@@ -1991,7 +1991,7 @@ export default function App() {
             </div>
             
             <div className="space-y-1.5">
-              <h3 className="text-xl font-bold text-wood font-jua">본게임 난이도 선택</h3>
+              <h3 className="text-xl font-bold text-wood font-jua">{tx(locale, "본게임 난이도 선택")}</h3>
               <p className="text-xs text-wood-light leading-normal px-2 font-bold font-sans">
                 원하는 난이도를 선택하여 도전을 시작하세요!
               </p>
@@ -2008,8 +2008,8 @@ export default function App() {
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">☘️</span>
                   <div className="text-left">
-                    <div className="text-sm font-black text-wood font-jua">이지 모드 (Easy)</div>
-                    <div className="text-[10px] text-wood-light font-semibold">랜덤 메뉴 1개 주문 (수량 1개 고정)</div>
+                    <div className="text-sm font-black text-wood font-jua">{tx(locale, "이지 모드 (Easy)")}</div>
+                    <div className="text-[10px] text-wood-light font-semibold">{tx(locale, "랜덤 메뉴 1개 주문 (수량 1개 고정)")}</div>
                   </div>
                 </div>
                 <span className="text-[10px] bg-green-100 text-green-700 font-extrabold px-2 py-0.5 rounded-md uppercase">선택</span>
@@ -2025,8 +2025,8 @@ export default function App() {
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">🔥</span>
                   <div className="text-left">
-                    <div className="text-sm font-black text-wood font-jua">하드 모드 (Hard)</div>
-                    <div className="text-[10px] text-wood-light font-semibold">여러 메뉴 + 복잡한 옵션 조합 주문</div>
+                    <div className="text-sm font-black text-wood font-jua">{tx(locale, "하드 모드 (Hard)")}</div>
+                    <div className="text-[10px] text-wood-light font-semibold">{tx(locale, "여러 메뉴 + 복잡한 옵션 조합 주문")}</div>
                   </div>
                 </div>
                 <span className="text-[10px] bg-red-100 text-red-700 font-extrabold px-2 py-0.5 rounded-md uppercase">도전</span>
@@ -2060,7 +2060,7 @@ export default function App() {
                 </div>
                 
                 <div className="space-y-1.5">
-                  <h3 className="text-lg font-bold text-wood font-jua">멤버십 포인트 적립</h3>
+                  <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "멤버십 포인트 적립")}</h3>
                   <p className="text-xs text-wood-light leading-normal px-2 font-bold font-sans">
                     주문 결제 전에 멤버십 포인트를 적립하시겠습니까?
                   </p>
@@ -2093,7 +2093,7 @@ export default function App() {
                     }}
                     className="w-full py-3 bg-wood hover:bg-wood/90 text-white font-extrabold rounded-xl text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2"
                   >
-                    <span>📞 휴대폰 번호 입력하여 적립</span>
+                    <span>{tx(locale, "📞 휴대폰 번호 입력하여 적립")}</span>
                   </button>
                   
                   <button
@@ -2107,7 +2107,7 @@ export default function App() {
             ) : (
               <>
                 <div className="text-center">
-                  <h3 className="text-lg font-bold text-wood font-jua">멤버십 적립 번호 입력</h3>
+                  <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "멤버십 적립 번호 입력")}</h3>
                   <p className="text-[10px] text-wood-light font-semibold font-sans">
                     실제 전화번호 대신 임의의 연습용 번호를 입력해 주세요.
                   </p>
