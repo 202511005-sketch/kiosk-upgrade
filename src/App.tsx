@@ -24,7 +24,7 @@ import {
 
 import { MenuItem, CartItem, Mission, GameMode, SelectedOptions, KioskStep } from './types';
 import { MENU_ITEMS, OPTION_PRICES, generateRandomMission } from './data';
-import { Locale, LOCALES, t, menuName, categoryName, diningLabel } from './i18n';
+import { Locale, LOCALES, t, menuName, categoryName, diningLabel, tx } from './i18n';
 import { playSound, setMuteState, getMuteState } from './utils/audio';
 
 import OptionsModal from './components/OptionsModal';
