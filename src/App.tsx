@@ -1245,7 +1245,7 @@ export default function App() {
                                   <button
                                     onClick={() => handleDeleteCartItem(item.id)}
                                     className="p-1 hover:bg-terracotta/10 text-terracotta rounded-full cursor-pointer"
-                                    title=tx(locale, "제거")
+                                    title={tx(locale, "제거")}
                                   >
                                     <Trash2 size={12} />
                                   </button>
