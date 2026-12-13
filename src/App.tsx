@@ -1409,10 +1409,10 @@ export default function App() {
                               
                               <div className="space-y-1">
                                 <p className="text-sm font-black text-wood animate-pulse">
-                                  하단 리더기를 클릭하여 카드를 꽂아주세요!
+                                  {locale === 'en' ? 'Tap the card reader below to insert your card!' : locale === 'ja' ? '下のカードリーダーをタップしてカードを挿入してください！' : locale === 'zh' ? '点击下方读卡器插入银行卡！' : '하단 리더기를 클릭하여 카드를 꽂아주세요!'}
                                 </p>
                                 <p className="text-[11px] text-wood-light leading-normal px-6 font-semibold">
-                                  키오스크 본체 기계 아래에 있는 파란색 원형 점멸 구역(카드 투입구)을 터치하면 카드가 삽입됩니다.
+                                  {locale === 'en' ? 'Tap the flashing blue area below the kiosk to insert your card.' : locale === 'ja' ? 'キオスク下部の青く点滅する場所をタップするとカードが挿入されます。' : locale === 'zh' ? '点击自助点餐机下方闪烁的蓝色区域即可插入银行卡。' : '키오스크 본체 기계 아래에 있는 파란색 원형 점멸 구역(카드 투입구)을 터치하면 카드가 삽입됩니다.'}
                                 </p>
                               </div>
 
@@ -1420,7 +1420,7 @@ export default function App() {
                                 onClick={handleInsertCard}
                                 className="px-4 py-2 bg-white hover:bg-cream border border-uiborder text-wood rounded-xl text-xs font-black shadow-sm transition-colors cursor-pointer"
                               >
-                                💻 화면 터치로 카드 넣기
+                                {locale === 'en' ? '💻 Insert card on screen' : locale === 'ja' ? '💻 画面をタップしてカードを挿入' : locale === 'zh' ? '💻 点击屏幕插入银行卡' : '💻 화면 터치로 카드 넣기'}
                               </button>
                             </>
                           )}
@@ -1440,10 +1440,10 @@ export default function App() {
                               
                               <div className="space-y-1">
                                 <p className="text-sm font-black text-wood animate-pulse">
-                                  하단 지폐 투입구를 클릭하여 현금을 넣어주세요!
+                                  {locale === 'en' ? 'Tap the bill slot below to insert cash!' : locale === 'ja' ? '下の紙幣投入口をタップして現金を入れてください！' : locale === 'zh' ? '点击下方纸币入口投入现金！' : '하단 지폐 투입구를 클릭하여 현금을 넣어주세요!'}
                                 </p>
                                 <p className="text-[11px] text-wood-light leading-normal px-6 font-semibold">
-                                  키오스크 본체 기계 아래에 있는 노란색 점멸 구역(지폐 투입구)을 터치하면 지폐가 투입됩니다.
+                                  {locale === 'en' ? 'Tap the flashing yellow area below the kiosk to insert your bills.' : locale === 'ja' ? 'キオスク下部の黄色く点滅する場所をタップすると紙幣が投入されます。' : locale === 'zh' ? '点击自助点餐机下方闪烁的黄色区域即可投入纸币。' : '키오스크 본체 기계 아래에 있는 노란색 점멸 구역(지폐 투입구)을 터치하면 지폐가 투입됩니다.'}
                                 </p>
                               </div>
 
@@ -1451,7 +1451,7 @@ export default function App() {
                                 onClick={handleInsertCash}
                                 className="px-4 py-2 bg-white hover:bg-cream border border-uiborder text-wood rounded-xl text-xs font-black shadow-sm transition-colors cursor-pointer"
                               >
-                                💻 화면 터치로 현금 넣기
+                                {locale === 'en' ? '💻 Insert cash on screen' : locale === 'ja' ? '💻 画面をタップして現金を投入' : locale === 'zh' ? '💻 点击屏幕投入现金' : '💻 화면 터치로 현금 넣기'}
                               </button>
                             </>
                           )}
@@ -1467,10 +1467,10 @@ export default function App() {
                               
                               <div className="space-y-1">
                                 <p className="text-sm font-black text-wood animate-pulse">
-                                  하단 바코드 스캐너 구역을 터치하세요!
+                                  {locale === 'en' ? 'Tap the barcode scanner area below!' : locale === 'ja' ? '下のバーコードスキャナーをタップしてください！' : locale === 'zh' ? '请点击下方的条码扫描区！' : '하단 바코드 스캐너 구역을 터치하세요!'}
                                 </p>
                                 <p className="text-[11px] text-wood-light leading-normal px-6 font-semibold">
-                                  키오스크 본체 기계 아래에 있는 빨간색 점멸 구역(바코드 스캐너)을 터치하면 멤버십 바코드가 스캔됩니다.
+                                  {locale === 'en' ? 'Tap the flashing red area below the kiosk to scan your membership barcode.' : locale === 'ja' ? 'キオスク下部の赤く点滅する場所をタップすると会員バーコードがスキャンされます。' : locale === 'zh' ? '点击自助点餐机下方闪烁的红色区域即可扫描会员条码。' : '키오스크 본체 기계 아래에 있는 빨간색 점멸 구역(바코드 스캐너)을 터치하면 멤버십 바코드가 스캔됩니다.'}
                                 </p>
                               </div>
 
@@ -1478,7 +1478,7 @@ export default function App() {
                                 onClick={handleScanBarcode}
                                 className="px-4 py-2 bg-white hover:bg-cream border border-uiborder text-wood rounded-xl text-xs font-black shadow-sm transition-colors cursor-pointer"
                               >
-                                💻 화면 터치로 바코드 스캔하기
+                                {locale === 'en' ? '💻 Scan barcode on screen' : locale === 'ja' ? '💻 画面をタップしてバーコードをスキャン' : locale === 'zh' ? '💻 点击屏幕扫描条码' : '💻 화면 터치로 바코드 스캔하기'}
                               </button>
                             </>
                           )}
@@ -1909,16 +1909,16 @@ export default function App() {
             <div className="space-y-1.5">
               <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "장바구니 미정합 경고")}</h3>
               <p className="text-xs text-wood-light leading-normal px-2 font-bold">
-                앗! 현재 장바구니에 담긴 내역이 <strong>{tx(locale, "오늘의 미션과 다릅니다.")}</strong><br />
+                {locale === 'en' ? <>The items in your cart do not match <strong>today's mission.</strong></> : locale === 'ja' ? <>カートの内容が<strong>今日のミッションと一致しません。</strong></> : locale === 'zh' ? <>购物车中的商品与<strong>今日任务不符。</strong></> : <>앗! 현재 장바구니에 담긴 내역이 <strong>{tx(locale, "오늘의 미션과 다릅니다.")}</strong></>}<br />
                 {gameMode === 'TUTORIAL'
-                  ? '뒤로 가서 메뉴, 옵션, 수량을 수정한 뒤 다시 결제를 눌러 주세요.'
-                  : '이대로 결제를 진행하면 메뉴 주문 단계 점수를 획득할 수 없어요.'}
+                  ? (locale === 'en' ? 'Go back, correct the items, options, and quantities, then try checkout again.' : locale === 'ja' ? '戻って商品・オプション・数量を修正し、もう一度お会計してください。' : locale === 'zh' ? '请返回修改商品、选项和数量，然后重新结账。' : '뒤로 가서 메뉴, 옵션, 수량을 수정한 뒤 다시 결제를 눌러 주세요.')
+                  : (locale === 'en' ? 'If you continue to checkout, you will not earn points for the menu-ordering step.' : locale === 'ja' ? 'このまま会計すると、メニュー注文ステップの点数を獲得できません。' : locale === 'zh' ? '如果继续结账，将无法获得菜单点单步骤的分数。' : '이대로 결제를 진행하면 메뉴 주문 단계 점수를 획득할 수 없어요.')}
               </p>
             </div>
 
             {/* Mission review box */}
             <div className="bg-cream border border-uiborder text-wood rounded-xl p-3 text-left text-[11px] font-sans font-bold">
-              🎯 오늘의 미션:<br />
+              🎯 {locale === 'en' ? "Today's mission:" : locale === 'ja' ? '今日のミッション：' : locale === 'zh' ? '今日任务：' : '오늘의 미션:'}<br />
               <p className="text-wood-light font-semibold mt-1">
                 {missionDescription(currentMission, locale)}
               </p>
@@ -1932,14 +1932,14 @@ export default function App() {
                 }}
                 className="flex-1 py-3 bg-cream hover:bg-cream-hover text-wood border border-uiborder font-bold rounded-xl text-xs transition-colors cursor-pointer"
               >
-                🙋‍♀️ 뒤로가서 고치기
+                {locale === 'en' ? '🙋‍♀️ Go back and edit' : locale === 'ja' ? '🙋‍♀️ 戻って修正' : locale === 'zh' ? '🙋‍♀️ 返回修改' : '🙋‍♀️ 뒤로가서 고치기'}
               </button>
               
               <button
                 onClick={handleForcePay}
                 className="flex-1 py-3 bg-terracotta hover:bg-terracotta-hover text-white font-bold rounded-xl text-xs shadow-md transition-colors cursor-pointer"
               >
-                💸 그냥 결제할래요
+                {locale === 'en' ? '💸 Continue to payment' : locale === 'ja' ? '💸 このまま支払う' : locale === 'zh' ? '💸 继续结账' : '💸 그냥 결제할래요'}
               </button>
             </div>
           </div>
@@ -2195,7 +2195,7 @@ export default function App() {
 
             {/* Mission review box */}
             <div className="bg-cream border border-uiborder text-wood rounded-xl p-3 text-left text-[11px] font-sans font-bold">
-              🎯 원래 수행하려던 미션:<br />
+              🎯 {locale === 'en' ? 'Original mission:' : locale === 'ja' ? '元のミッション：' : locale === 'zh' ? '原定任务：' : '원래 수행하려던 미션:'}<br />
               <p className="text-wood-light font-semibold mt-1">
                 {currentMission ? missionDescription(currentMission, locale) : ''}
               </p>
