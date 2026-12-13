@@ -1640,7 +1640,7 @@ export default function App() {
                           ? 'text-sage font-black' 
                           : 'text-wood-light'
                     }`}>
-                      {cardInserted && selectedPaymentMethod === 'CARD' ? '🟢 카드 꽂힘' : '🔵 카드 투입'}
+                      {locale === 'en' ? (cardInserted && selectedPaymentMethod === 'CARD' ? '🟢 Card inserted' : '🔵 Insert card') : locale === 'ja' ? (cardInserted && selectedPaymentMethod === 'CARD' ? '🟢 カード挿入済み' : '🔵 カードを挿入') : locale === 'zh' ? (cardInserted && selectedPaymentMethod === 'CARD' ? '🟢 已插入银行卡' : '🔵 插入银行卡') : (cardInserted && selectedPaymentMethod === 'CARD' ? '🟢 카드 꽂힘' : '🔵 카드 투입')}
                     </span>
                   </button>
 
@@ -1667,7 +1667,7 @@ export default function App() {
                           ? 'text-sage font-black'
                           : 'text-wood-light'
                     }`}>
-                      {paymentCompleted && selectedPaymentMethod === 'CASH' ? '🟢 지폐 투입됨' : '🟡 지폐 투입'}
+                      {locale === 'en' ? (paymentCompleted && selectedPaymentMethod === 'CASH' ? '🟢 Cash inserted' : '🟡 Insert cash') : locale === 'ja' ? (paymentCompleted && selectedPaymentMethod === 'CASH' ? '🟢 紙幣投入済み' : '🟡 紙幣を投入') : locale === 'zh' ? (paymentCompleted && selectedPaymentMethod === 'CASH' ? '🟢 已投入现金' : '🟡 投入现金') : (paymentCompleted && selectedPaymentMethod === 'CASH' ? '🟢 지폐 투입됨' : '🟡 지폐 투입')}
                     </span>
                   </button>
 
@@ -1698,7 +1698,7 @@ export default function App() {
                           ? 'text-sage font-black'
                           : 'text-wood-light'
                     }`}>
-                      {paymentCompleted && selectedPaymentMethod === 'POINT' ? '🟢 스캔 완료' : '🔴 바코드 스캔'}
+                      {locale === 'en' ? (paymentCompleted && selectedPaymentMethod === 'POINT' ? '🟢 Scan complete' : '🔴 Scan barcode') : locale === 'ja' ? (paymentCompleted && selectedPaymentMethod === 'POINT' ? '🟢 スキャン完了' : '🔴 バーコードをスキャン') : locale === 'zh' ? (paymentCompleted && selectedPaymentMethod === 'POINT' ? '🟢 扫描完成' : '🔴 扫描条码') : (paymentCompleted && selectedPaymentMethod === 'POINT' ? '🟢 스캔 완료' : '🔴 바코드 스캔')}
                     </span>
                   </button>
 
@@ -1707,9 +1707,9 @@ export default function App() {
                 {/* Dynamic Hint overlay text */}
                 {kioskStep === 5 && !paymentCompleted && (
                   <div className="absolute -top-12 bg-wood text-white font-bold text-[10px] px-3 py-1 rounded-full shadow-lg animate-bounce pointer-events-none border border-uiborder">
-                    {selectedPaymentMethod === 'CARD' && !cardInserted && "👇 [파란색 카드 리더기]를 터치해 카드를 꽂아주세요!"}
-                    {selectedPaymentMethod === 'CASH' && "👇 [노란색 지폐 투입구]를 터치해 현금을 넣어주세요!"}
-                    {selectedPaymentMethod === 'POINT' && "👇 [빨간색 바코드 스캐너]를 터치해 바코드를 스캔해 주세요!"}
+                    {selectedPaymentMethod === 'CARD' && !cardInserted && (locale === 'en' ? '👇 Tap the blue card reader to insert your card!' : locale === 'ja' ? '👇 青いカードリーダーをタップしてカードを挿入！' : locale === 'zh' ? '👇 点击蓝色读卡器插入银行卡！' : '👇 [파란색 카드 리더기]를 터치해 카드를 꽂아주세요!')}
+                    {selectedPaymentMethod === 'CASH' && (locale === 'en' ? '👇 Tap the yellow bill slot to insert cash!' : locale === 'ja' ? '👇 黄色い紙幣投入口をタップして現金を投入！' : locale === 'zh' ? '👇 点击黄色纸币入口投入现金！' : '👇 [노란색 지폐 투입구]를 터치해 현금을 넣어주세요!')}
+                    {selectedPaymentMethod === 'POINT' && (locale === 'en' ? '👇 Tap the red barcode scanner to scan your code!' : locale === 'ja' ? '👇 赤いバーコードスキャナーをタップしてコードを読み取ってください！' : locale === 'zh' ? '👇 点击红色条码扫描器扫描条码！' : '👇 [빨간색 바코드 스캐너]를 터치해 바코드를 스캔해 주세요!')}
                   </div>
                 )}
               </div>
@@ -1975,7 +1975,7 @@ export default function App() {
                 }}
                 className="w-full py-4 bg-sage hover:bg-sage/95 text-white font-extrabold rounded-2xl shadow-md transition-all cursor-pointer border border-sage/20 shadow-[0_4px_0_#6A8471] active:translate-y-0.5 active:shadow-none"
               >
-                🏠 메인 화면으로 돌아가기
+                {locale === 'en' ? '🏠 Return to home' : locale === 'ja' ? '🏠 メイン画面に戻る' : locale === 'zh' ? '🏠 返回主页' : '🏠 메인 화면으로 돌아가기'}
               </button>
             </div>
           </div>
@@ -2062,7 +2062,7 @@ export default function App() {
                 <div className="space-y-1.5">
                   <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "멤버십 포인트 적립")}</h3>
                   <p className="text-xs text-wood-light leading-normal px-2 font-bold font-sans">
-                    주문 결제 전에 멤버십 포인트를 적립하시겠습니까?
+                    {locale === 'en' ? 'Would you like to collect membership points before payment?' : locale === 'ja' ? 'お会計の前に会員ポイントを貯めますか？' : locale === 'zh' ? '付款前要累积会员积分吗？' : '주문 결제 전에 멤버십 포인트를 적립하시겠습니까?'}
                   </p>
                 </div>
 
@@ -2070,16 +2070,16 @@ export default function App() {
                 <div className="bg-mission-bg border border-[#F3E5AB] p-2.5 rounded-xl text-left text-[11px] font-sans font-bold">
                   {gameMode === 'PRACTICE' ? (
                     <>
-                      💡 자유 연습 안내: <br />
+                      💡 {locale === 'en' ? 'Free practice:' : locale === 'ja' ? '自由練習：' : locale === 'zh' ? '自由练习：' : '자유 연습 안내:'} <br />
                       <span className="text-blue-700 font-semibold">
-                        자유 연습 모드입니다. 휴대폰 번호로 직접 적립을 해보거나 아래 [적립 안함]을 눌러 생략해 보세요!
+                        {locale === 'en' ? 'This is free practice. Try collecting points with a practice number, or choose [Do not collect points] to skip.' : locale === 'ja' ? '自由練習モードです。練習用番号でポイントを貯めるか、［ポイントを貯めない］を選んでスキップしてください。' : locale === 'zh' ? '这是自由练习模式。可以使用练习号码累积积分，或选择[不累积积分]跳过。' : '자유 연습 모드입니다. 휴대폰 번호로 직접 적립을 해보거나 아래 [적립 안함]을 눌러 생략해 보세요!'}
                       </span>
                     </>
                   ) : (
                     <>
-                      🎯 미션 힌트: <br />
+                      🎯 {locale === 'en' ? 'Mission hint:' : locale === 'ja' ? 'ミッションのヒント：' : locale === 'zh' ? '任务提示：' : '미션 힌트:'} <br />
                       <span className="text-[#856404] font-semibold">
-                        이 미션은 멤버십 적립을 <strong className="underline decoration-2 underline-offset-1 text-terracotta">{currentMission?.membershipAccumulate ? '해야 합니다' : '안 해야 합니다'}</strong>.
+                        이 미션은 멤버십 적립을 <strong className="underline decoration-2 underline-offset-1 text-terracotta">{locale === 'en' ? (currentMission?.membershipAccumulate ? 'is required' : 'is not required') : locale === 'ja' ? (currentMission?.membershipAccumulate ? '必要です' : '不要です') : locale === 'zh' ? (currentMission?.membershipAccumulate ? '需要累积' : '不需要累积') : (currentMission?.membershipAccumulate ? '해야 합니다' : '안 해야 합니다')}</strong>.
                       </span>
                     </>
                   )}
@@ -2109,7 +2109,7 @@ export default function App() {
                 <div className="text-center">
                   <h3 className="text-lg font-bold text-wood font-jua">{tx(locale, "멤버십 적립 번호 입력")}</h3>
                   <p className="text-[10px] text-wood-light font-semibold font-sans">
-                    실제 전화번호 대신 임의의 연습용 번호를 입력해 주세요.
+                    {locale === 'en' ? 'Enter a made-up practice number, not your real phone number.' : locale === 'ja' ? '実際の電話番号ではなく、練習用の架空の番号を入力してください。' : locale === 'zh' ? '请输入虚构的练习号码，不要使用真实电话号码。' : '실제 전화번호 대신 임의의 연습용 번호를 입력해 주세요.'}
                   </p>
                 </div>
 
@@ -2135,7 +2135,7 @@ export default function App() {
                     onClick={handleKeypadBackspace}
                     className="py-3 bg-red-50 hover:bg-red-100 text-red-600 font-extrabold rounded-lg text-[11px] border border-red-200 cursor-pointer transition-colors"
                   >
-                    지우기
+                    {locale === 'en' ? 'Clear' : locale === 'ja' ? '消去' : locale === 'zh' ? '清除' : '지우기'}
                   </button>
                   <button
                     type="button"
@@ -2152,7 +2152,7 @@ export default function App() {
                     }}
                     className="py-3 bg-gray-50 hover:bg-gray-100 text-gray-500 font-extrabold rounded-lg text-[11px] border border-gray-200 cursor-pointer transition-colors"
                   >
-                    취소
+                    {locale === 'en' ? 'Cancel' : locale === 'ja' ? 'キャンセル' : locale === 'zh' ? '取消' : '취소'}
                   </button>
                 </div>
 
@@ -2167,7 +2167,7 @@ export default function App() {
                       : 'bg-[#4A90E2] hover:bg-[#357ABD] text-white cursor-pointer border border-[#4A90E2]/20'
                   }`}
                 >
-                  ✨ 적립 완료 (Confirm)
+                  {locale === 'en' ? '✨ Confirm points' : locale === 'ja' ? '✨ ポイントを確定' : locale === 'zh' ? '✨ 确认积分' : '✨ 적립 완료 (Confirm)'}
                 </button>
               </>
             )}
