@@ -24,7 +24,7 @@ import {
 
 import { MenuItem, CartItem, Mission, GameMode, SelectedOptions, KioskStep } from './types';
 import { MENU_ITEMS, OPTION_PRICES, generateRandomMission } from './data';
-import { Locale, LOCALES, t, menuName, categoryName, diningLabel, tx } from './i18n';
+import { Locale, LOCALES, t, menuName, categoryName, diningLabel, tx, missionDescription } from './i18n';
 import { playSound, setMuteState, getMuteState } from './utils/audio';
 
 import OptionsModal from './components/OptionsModal';
@@ -1851,7 +1851,7 @@ export default function App() {
 
               {/* Explanation note */}
               <div className="bg-white p-2.5 rounded-xl text-[10px] text-wood-light font-bold leading-normal border border-uiborder">
-                💡 <strong>미션 내용 다시보기:</strong> {currentMission.description}
+                💡 <strong>미션 내용 다시보기:</strong> {missionDescription(currentMission, locale)}
               </div>
             </div>
 
@@ -1892,7 +1892,7 @@ export default function App() {
         onClose={() => { setVoiceOptionCommand(null); setSelectedOptionItem(null); }}
         onConfirm={handleConfirmOptions}
         isTutorial={gameMode === 'TUTORIAL'}
-        missionDescription={gameMode === 'PRACTICE' ? undefined : currentMission?.description}
+        missionDescription={gameMode === 'PRACTICE' || !currentMission ? undefined : missionDescription(currentMission, locale)}
         voiceEnabled={voiceOptionCommand !== null}
         voiceCommand={voiceOptionCommand}
         onVoiceFeedback={(message) => voiceApiRef.current?.speak(message)}
@@ -1920,7 +1920,7 @@ export default function App() {
             <div className="bg-cream border border-uiborder text-wood rounded-xl p-3 text-left text-[11px] font-sans font-bold">
               🎯 오늘의 미션:<br />
               <p className="text-wood-light font-semibold mt-1">
-                {currentMission.description}
+                {missionDescription(currentMission, locale)}
               </p>
             </div>
 
@@ -2197,7 +2197,7 @@ export default function App() {
             <div className="bg-cream border border-uiborder text-wood rounded-xl p-3 text-left text-[11px] font-sans font-bold">
               🎯 원래 수행하려던 미션:<br />
               <p className="text-wood-light font-semibold mt-1">
-                {currentMission?.description}
+                {currentMission ? missionDescription(currentMission, locale) : ''}
               </p>
             </div>
 
