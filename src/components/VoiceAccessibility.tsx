@@ -61,56 +61,37 @@ export default function VoiceAccessibility(props: Props) {
   const [enabled, setEnabled] = useState(false);
   const [listening, setListening] = useState(false);
   const [statusText, setStatusText] = useState('');
-  const [audioGuidance, setAudioGuidance] = useState(false);
   const sessionRef = useRef(false);
   const speakingRef = useRef(false);
   const recognitionRef = useRef<any>(null);
   const startedRef = useRef(false);
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startingRef = useRef(false);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commandRef = useRef<(text: string) => void>(() => {});
   const skipNextAnnouncementRef = useRef(false);
 
+  // Voice output is intentionally disabled: the kiosk only listens and executes commands.
   const speak = (message: string) => {
     setStatusText(message);
-    if (!sessionRef.current || !audioGuidance) return;
-
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      window.setTimeout(startRecognition, 250);
-      return;
-    }
-
-    speakingRef.current = true;
-    try { recognitionRef.current?.stop(); } catch {}
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = speechLocale;
-    utterance.rate = 0.94;
-    utterance.pitch = 1;
-
-    const resume = () => {
-      speakingRef.current = false;
-      if (sessionRef.current) window.setTimeout(startRecognition, 350);
-    };
-    utterance.onend = resume;
-    utterance.onerror = resume;
-    window.speechSynthesis.speak(utterance);
   };
 
   const stop = () => {
     sessionRef.current = false;
     speakingRef.current = false;
     startedRef.current = false;
+    startingRef.current = false;
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
     if (watchdogRef.current) clearTimeout(watchdogRef.current);
     try { recognitionRef.current?.stop(); } catch {}
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setEnabled(false);
     setListening(false);
     setStatusText('음성 주문을 종료했습니다.');
   };
 
   const startRecognition = () => {
-    if (!sessionRef.current || speakingRef.current) return;
+    if (!sessionRef.current || startingRef.current || startedRef.current) return;
+    startingRef.current = true;
 
     const browserWindow = window as any;
     const Recognition = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
@@ -129,6 +110,7 @@ export default function VoiceAccessibility(props: Props) {
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       recognition.onstart = () => {
+        startingRef.current = false;
         startedRef.current = true;
         if (watchdogRef.current) clearTimeout(watchdogRef.current);
         setListening(true);
@@ -147,6 +129,7 @@ export default function VoiceAccessibility(props: Props) {
         if (finalTranscript.trim()) commandRef.current(finalTranscript.trim());
       };
       recognition.onerror = (event: any) => {
+        startingRef.current = false;
         setListening(false);
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
           sessionRef.current = false;
@@ -157,8 +140,15 @@ export default function VoiceAccessibility(props: Props) {
         }
       };
       recognition.onend = () => {
+        startingRef.current = false;
+        startedRef.current = false;
         setListening(false);
-        if (sessionRef.current && !speakingRef.current) window.setTimeout(startRecognition, 450);
+        if (sessionRef.current && !restartTimerRef.current) {
+          restartTimerRef.current = window.setTimeout(() => {
+            restartTimerRef.current = null;
+            startRecognition();
+          }, 900);
+        }
       };
 
       recognitionRef.current = recognition;
@@ -174,6 +164,7 @@ export default function VoiceAccessibility(props: Props) {
         }
       }, 10000);
     } catch {
+      startingRef.current = false;
       sessionRef.current = false;
       setEnabled(false);
       setListening(false);
@@ -480,8 +471,8 @@ export default function VoiceAccessibility(props: Props) {
     return () => {
       sessionRef.current = false;
       if (watchdogRef.current) clearTimeout(watchdogRef.current);
+      if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
       try { recognitionRef.current?.stop(); } catch {}
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     };
   }, []);
 
@@ -514,21 +505,6 @@ export default function VoiceAccessibility(props: Props) {
       >
         <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
         <span>{enabled ? (listening ? (props.locale === 'en' ? 'Listening · Stop' : props.locale === 'ja' ? '聞き取り中 · 終了' : props.locale === 'zh' ? '正在聆听 · 停止' : '듣는 중 · 종료') : (props.locale === 'en' ? 'Stop voice' : props.locale === 'ja' ? '音声終了' : props.locale === 'zh' ? '关闭语音' : '음성 종료')) : (props.locale === 'en' ? 'Voice order' : props.locale === 'ja' ? '音声注文' : props.locale === 'zh' ? '语音点餐' : '음성 주문')}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setAudioGuidance(value => !value);
-          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          speakingRef.current = false;
-          setStatusText(!audioGuidance
-            ? (props.locale === 'en' ? 'Voice guidance on.' : props.locale === 'ja' ? '音声案内をオンにしました。' : props.locale === 'zh' ? '语音提示已开启。' : '음성 안내를 켰어요.')
-            : (props.locale === 'en' ? 'Voice guidance off. Commands are still listening.' : props.locale === 'ja' ? '音声案内をオフにしました。音声操作は継続します。' : props.locale === 'zh' ? '语音提示已关闭，仍可继续语音操作。' : '음성 안내를 껐어요. 음성 명령은 계속 듣고 있어요.'));
-        }}
-        aria-pressed={audioGuidance}
-        className="fixed bottom-3 right-[9.5rem] z-40 rounded-full border border-sage/30 bg-white px-3 py-2.5 text-xs font-bold text-wood shadow-lg"
-      >
-        {audioGuidance ? (props.locale === 'en' ? '🔊 Guidance on' : props.locale === 'ja' ? '🔊 案内オン' : props.locale === 'zh' ? '🔊 提示已开' : '🔊 안내 켜짐') : (props.locale === 'en' ? '🔇 Guidance off' : props.locale === 'ja' ? '🔇 案内オフ' : props.locale === 'zh' ? '🔇 提示已关' : '🔇 안내 꺼짐')}
       </button>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
     </>
