@@ -284,7 +284,7 @@ export default function VoiceAccessibility(props: Props) {
     const fakeEvent = { clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 };
 
     if (has('음성종료', '음성끄기', '그만들을게', '그만해')) { stop(); return; }
-    if (has('다시안내', '도움말', '다시설명')) { announceCurrentStep(); return; }
+    if (has('다시안내', '도움말', '다시설명')) { speak(props.locale === 'en' ? 'Say a command for the current screen.' : props.locale === 'ja' ? '現在の画面で使える指示を話してください。' : props.locale === 'zh' ? '请说出当前页面可用的指令。' : '현재 화면에서 사용할 명령을 말해 주세요.'); return; }
 
     if (snapshot.gameMode === 'HOME') {
       if (has('튜토리얼', '초보자', '쉬운안내')) { props.onStartTutorial(); return; }
