@@ -62,14 +62,14 @@ export default function VoiceAccessibility(props: Props) {
   const [listening, setListening] = useState(false);
   const [statusText, setStatusText] = useState('');
   const sessionRef = useRef(false);
-  const speakingRef = useRef(false);
   const recognitionRef = useRef<any>(null);
   const startedRef = useRef(false);
+  const retryCountRef = useRef(0);
+  const lastCommandRef = useRef({ text: '', at: 0 });
   const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startingRef = useRef(false);
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commandRef = useRef<(text: string) => void>(() => {});
-  const skipNextAnnouncementRef = useRef(false);
 
   // Voice output is intentionally disabled: the kiosk only listens and executes commands.
   const speak = (message: string) => {
@@ -78,20 +78,34 @@ export default function VoiceAccessibility(props: Props) {
 
   const stop = () => {
     sessionRef.current = false;
-    speakingRef.current = false;
-    startedRef.current = false;
     startingRef.current = false;
-    if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
-    if (watchdogRef.current) clearTimeout(watchdogRef.current);
-    try { recognitionRef.current?.stop(); } catch {}
+    startedRef.current = false;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+    if (watchdogRef.current) {
+      clearTimeout(watchdogRef.current);
+      watchdogRef.current = null;
+    }
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    try { recognition?.abort(); } catch {}
     setEnabled(false);
     setListening(false);
     setStatusText('음성 주문을 종료했습니다.');
   };
 
+  const scheduleRestart = (delay: number) => {
+    if (!sessionRef.current || restartTimerRef.current) return;
+    restartTimerRef.current = window.setTimeout(() => {
+      restartTimerRef.current = null;
+      startRecognition();
+    }, delay);
+  };
+
   const startRecognition = () => {
     if (!sessionRef.current || startingRef.current || startedRef.current) return;
-    startingRef.current = true;
 
     const browserWindow = window as any;
     const Recognition = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
@@ -104,112 +118,104 @@ export default function VoiceAccessibility(props: Props) {
     }
 
     try {
-      const recognition = new Recognition();
-      recognition.lang = speechLocale;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.onstart = () => {
-        startingRef.current = false;
-        startedRef.current = true;
-        if (watchdogRef.current) clearTimeout(watchdogRef.current);
-        setListening(true);
-        setStatusText('듣고 있어요. 말씀해 주세요.');
-      };
-      recognition.onresult = (event: any) => {
-        let finalTranscript = '';
-        let interimTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
-          const result = event.results[i];
-          const transcript = result?.[0]?.transcript || '';
-          if (result.isFinal) finalTranscript += transcript;
-          else interimTranscript += transcript;
-        }
-        if (interimTranscript) setStatusText((props.locale === 'en' ? 'Hearing: ' : props.locale === 'ja' ? '認識中：' : props.locale === 'zh' ? '正在识别：' : '인식 중: ') + interimTranscript);
-        if (finalTranscript.trim()) commandRef.current(finalTranscript.trim());
-      };
-      recognition.onerror = (event: any) => {
-        startingRef.current = false;
-        setListening(false);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
-          sessionRef.current = false;
-          setEnabled(false);
-          setStatusText('마이크 권한을 사용할 수 없습니다. 브라우저의 마이크 권한을 확인해 주세요.');
-        } else if (event.error === 'network') {
-          setStatusText('음성 인식 연결이 끊겼어요. 다시 시도해 주세요.');
-        }
-      };
-      recognition.onend = () => {
-        startingRef.current = false;
-        startedRef.current = false;
-        setListening(false);
-        if (sessionRef.current && !restartTimerRef.current) {
-          restartTimerRef.current = window.setTimeout(() => {
-            restartTimerRef.current = null;
-            startRecognition();
-          }, 900);
-        }
-      };
+      let recognition = recognitionRef.current;
+      if (!recognition) {
+        recognition = new Recognition();
+        recognitionRef.current = recognition;
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
 
-      recognitionRef.current = recognition;
+        recognition.onstart = () => {
+          startingRef.current = false;
+          startedRef.current = true;
+          retryCountRef.current = 0;
+          if (watchdogRef.current) {
+            clearTimeout(watchdogRef.current);
+            watchdogRef.current = null;
+          }
+          setListening(true);
+          setStatusText('듣고 있어요. 명령을 말해 주세요.');
+        };
+
+        recognition.onresult = (event: any) => {
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const result = event.results[i];
+            if (!result?.isFinal) continue;
+            const transcript = String(result?.[0]?.transcript || '').trim();
+            if (!transcript) continue;
+
+            const now = Date.now();
+            const normalized = transcript.toLocaleLowerCase().replace(/[\\s.,!?，。！？]/g, '');
+            if (normalized && normalized === lastCommandRef.current.text && now - lastCommandRef.current.at < 1200) continue;
+            lastCommandRef.current = { text: normalized, at: now };
+            commandRef.current(transcript);
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          startingRef.current = false;
+          const error = String(event?.error || '');
+          if (error === 'not-allowed' || error === 'service-not-allowed' || error === 'audio-capture') {
+            sessionRef.current = false;
+            startedRef.current = false;
+            setEnabled(false);
+            setListening(false);
+            setStatusText('마이크 권한을 사용할 수 없습니다. 브라우저의 마이크 권한을 확인해 주세요.');
+            if (restartTimerRef.current) {
+              clearTimeout(restartTimerRef.current);
+              restartTimerRef.current = null;
+            }
+            return;
+          }
+          if (error === 'network') {
+            retryCountRef.current = Math.min(retryCountRef.current + 1, 4);
+            setStatusText('음성 인식 연결을 복구하고 있어요.');
+          }
+          // no-speech and aborted are normal browser events. onend handles one restart.
+        };
+
+        recognition.onend = () => {
+          startingRef.current = false;
+          startedRef.current = false;
+          if (!sessionRef.current) {
+            setListening(false);
+            return;
+          }
+          const delay = Math.min(700 * (2 ** retryCountRef.current), 6000);
+          scheduleRestart(delay);
+        };
+      }
+
+      recognition.lang = speechLocale;
+      startingRef.current = true;
       recognition.start();
 
       if (watchdogRef.current) clearTimeout(watchdogRef.current);
-      watchdogRef.current = setTimeout(() => {
-        if (sessionRef.current && !speakingRef.current && !startedRef.current) {
+      watchdogRef.current = window.setTimeout(() => {
+        if (sessionRef.current && startingRef.current && !startedRef.current) {
+          startingRef.current = false;
           sessionRef.current = false;
           setEnabled(false);
           setListening(false);
-          setStatusText('이 앱 안의 브라우저에서 음성 인식이 차단됐을 수 있어요. Safari에서 열어 주세요.');
+          setStatusText('음성 인식이 시작되지 않았어요. Safari에서 마이크 권한을 확인해 주세요.');
+          try { recognitionRef.current?.abort(); } catch {}
+          recognitionRef.current = null;
         }
+        watchdogRef.current = null;
       }, 10000);
-    } catch {
+    } catch (error) {
       startingRef.current = false;
+      const errorName = (error as Error)?.name || '';
+      if (errorName === 'InvalidStateError' && sessionRef.current) {
+        retryCountRef.current = Math.min(retryCountRef.current + 1, 4);
+        scheduleRestart(Math.min(900 * (2 ** retryCountRef.current), 6000));
+        return;
+      }
       sessionRef.current = false;
       setEnabled(false);
       setListening(false);
       setStatusText('음성 인식을 시작하지 못했습니다. Safari에서 다시 시도해 주세요.');
-    }
-  };
-
-  const announceCurrentStep = () => {
-    const s = snapshot;
-    if (s.gameMode === 'HOME') {
-      speak('튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요.');
-    } else if (s.showDifficultyPopup) {
-      speak('실전 난이도를 골라 주세요. 이지 또는 하드라고 말씀해 주세요.');
-    } else if (s.selectedOptionItem) {
-      const item = s.selectedOptionItem;
-      const choices = [
-        item.allowedTemperatures.length ? '아이스 또는 핫' : '',
-        item.allowedOptions.includes('shot') ? '샷 추가' : '',
-        item.allowedOptions.includes('syrup') ? '시럽 추가' : '',
-        '담아 줘'
-      ].filter(Boolean).join(', ');
-      speak(item.name + ' 옵션을 골라 주세요. ' + choices + '라고 말씀해 주세요.');
-    } else if (s.showMembershipPopup && !s.showKeypad) {
-      speak('멤버십 포인트를 적립할까요? 적립 또는 적립 안 함이라고 말씀해 주세요.');
-    } else if (s.showMembershipPopup && s.showKeypad) {
-      speak('멤버십 휴대폰 번호를 숫자로 이어서 말씀해 주세요. 입력이 끝나면 확인이라고 말씀해 주세요.');
-    } else if (s.showCartWarning) {
-      speak('장바구니가 미션과 다릅니다. 뒤로 수정하거나 그냥 결제라고 말씀해 주세요.');
-    } else if (s.paymentCompleted) {
-      speak('결제가 완료됐어요. 주문 번호는 ' + s.waitingNumber + '번입니다. 메인으로 돌아가려면 처음으로라고 말씀해 주세요.');
-    } else if (s.isPaymentLoading) {
-      speak('결제를 처리하고 있어요. 잠시만 기다려 주세요.');
-    } else if (s.kioskStep === 1) {
-      speak('매장에서 드시겠어요, 포장하시겠어요? 매장 또는 포장이라고 말씀해 주세요.');
-    } else if (s.kioskStep === 2) {
-      const names = MENU_ITEMS.filter(item => item.category === s.selectedCategory).map(item => menuName(item.id, props.locale || 'ko', item.name)).join(', ');
-      speak('현재 메뉴는 ' + names + '입니다. 원하는 메뉴 이름을 말씀해 주세요.');
-    } else if (s.kioskStep === 4) {
-      speak('결제 수단을 선택해 주세요. 현금, 카드, 포인트 중 하나를 말씀해 주세요.');
-    } else if (s.kioskStep === 5 && s.selectedPaymentMethod) {
-      speak(s.selectedPaymentMethod === 'CARD'
-        ? '카드 결제입니다. 카드를 리더기에 넣은 다음 카드 완료라고 말씀해 주세요.'
-        : s.selectedPaymentMethod === 'CASH'
-          ? '현금 결제입니다. 현금을 넣은 다음 현금 완료라고 말씀해 주세요.'
-          : '포인트 결제입니다. 바코드를 스캔한 다음 스캔 완료라고 말씀해 주세요.');
     }
   };
 
@@ -445,34 +451,16 @@ export default function VoiceAccessibility(props: Props) {
   useEffect(() => {
     apiRef.current = { speak, stop };
     return () => { apiRef.current = null; };
-  });
-
-  useEffect(() => {
-    if (!enabled) return;
-    if (skipNextAnnouncementRef.current) { skipNextAnnouncementRef.current = false; return; }
-    const timer = window.setTimeout(announceCurrentStep, 350);
-    return () => clearTimeout(timer);
-  }, [
-    enabled,
-    snapshot.gameMode,
-    snapshot.kioskStep,
-    snapshot.selectedCategory,
-    snapshot.selectedOptionItem,
-    snapshot.showDifficultyPopup,
-    snapshot.showMembershipPopup,
-    snapshot.showKeypad,
-    snapshot.showCartWarning,
-    snapshot.paymentCompleted,
-    snapshot.isPaymentLoading,
-    snapshot.selectedPaymentMethod
-  ]);
+  }, [apiRef]);
 
   useEffect(() => {
     return () => {
       sessionRef.current = false;
       if (watchdogRef.current) clearTimeout(watchdogRef.current);
       if (restartTimerRef.current) clearTimeout(restartTimerRef.current);
-      try { recognitionRef.current?.stop(); } catch {}
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      try { recognition?.abort(); } catch {}
     };
   }, []);
 
@@ -485,7 +473,6 @@ export default function VoiceAccessibility(props: Props) {
     }
     sessionRef.current = true;
     startedRef.current = false;
-    skipNextAnnouncementRef.current = true;
     setEnabled(true);
     // Start recognition directly from the user's screen-reader activation so
     // the browser can request microphone permission while user activation is valid.
@@ -506,7 +493,7 @@ export default function VoiceAccessibility(props: Props) {
         <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
         <span>{enabled ? (listening ? (props.locale === 'en' ? 'Listening · Stop' : props.locale === 'ja' ? '聞き取り中 · 終了' : props.locale === 'zh' ? '正在聆听 · 停止' : '듣는 중 · 종료') : (props.locale === 'en' ? 'Stop voice' : props.locale === 'ja' ? '音声終了' : props.locale === 'zh' ? '关闭语音' : '음성 종료')) : (props.locale === 'en' ? 'Voice order' : props.locale === 'ja' ? '音声注文' : props.locale === 'zh' ? '语音点餐' : '음성 주문')}</span>
       </button>
-      <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
+      <div className="sr-only" aria-live="off">{statusText}</div>
     </>
   );
 }
