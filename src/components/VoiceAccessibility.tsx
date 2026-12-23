@@ -182,7 +182,17 @@ export default function VoiceAccessibility(props: Props) {
             setListening(false);
             return;
           }
-          const delay = Math.min(700 * (2 ** retryCountRef.current), 6000);
+
+          // Reopen quickly after a spoken command, but back off when the browser
+          // repeatedly ends an idle/no-speech session.
+          const commandWasRecent = Date.now() - lastCommandRef.current.at < 3000;
+          let delay: number;
+          if (commandWasRecent && retryCountRef.current === 0) {
+            delay = 250;
+          } else {
+            retryCountRef.current = Math.min(retryCountRef.current + 1, 4);
+            delay = Math.min(700 * (2 ** (retryCountRef.current - 1)), 5600);
+          }
           scheduleRestart(delay);
         };
       }
