@@ -528,7 +528,7 @@ export default function VoiceAccessibility(props: Props) {
         aria-pressed={audioGuidance}
         className="fixed bottom-3 right-[9.5rem] z-40 rounded-full border border-sage/30 bg-white px-3 py-2.5 text-xs font-bold text-wood shadow-lg"
       >
-        {audioGuidance ? '🔊 안내 켜짐' : '🔇 안내 꺼짐'}
+        {audioGuidance ? (props.locale === 'en' ? '🔊 Guidance on' : props.locale === 'ja' ? '🔊 案内オン' : props.locale === 'zh' ? '🔊 提示已开' : '🔊 안내 켜짐') : (props.locale === 'en' ? '🔇 Guidance off' : props.locale === 'ja' ? '🔇 案内オフ' : props.locale === 'zh' ? '🔇 提示已关' : '🔇 안내 꺼짐')}
       </button>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
     </>
