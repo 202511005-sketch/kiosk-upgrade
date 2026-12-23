@@ -129,7 +129,6 @@ export default function VoiceAccessibility(props: Props) {
         recognition.onstart = () => {
           startingRef.current = false;
           startedRef.current = true;
-          retryCountRef.current = 0;
           if (watchdogRef.current) {
             clearTimeout(watchdogRef.current);
             watchdogRef.current = null;
@@ -148,6 +147,7 @@ export default function VoiceAccessibility(props: Props) {
             const now = Date.now();
             const normalized = transcript.toLocaleLowerCase().replace(/[\\s.,!?，。！？]/g, '');
             if (normalized && normalized === lastCommandRef.current.text && now - lastCommandRef.current.at < 1200) continue;
+            retryCountRef.current = 0;
             lastCommandRef.current = { text: normalized, at: now };
             commandRef.current(transcript);
           }
