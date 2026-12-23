@@ -61,6 +61,7 @@ export default function VoiceAccessibility(props: Props) {
   const [enabled, setEnabled] = useState(false);
   const [listening, setListening] = useState(false);
   const [statusText, setStatusText] = useState('');
+  const [audioGuidance, setAudioGuidance] = useState(false);
   const sessionRef = useRef(false);
   const speakingRef = useRef(false);
   const recognitionRef = useRef<any>(null);
@@ -71,7 +72,7 @@ export default function VoiceAccessibility(props: Props) {
 
   const speak = (message: string) => {
     setStatusText(message);
-    if (!sessionRef.current) return;
+    if (!sessionRef.current || !audioGuidance) return;
 
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       window.setTimeout(startRecognition, 250);
@@ -498,9 +499,7 @@ export default function VoiceAccessibility(props: Props) {
     // Start recognition directly from the user's screen-reader activation so
     // the browser can request microphone permission while user activation is valid.
     startRecognition();
-    window.setTimeout(() => {
-      speak('음성 주문을 시작합니다. 튜토리얼, 실전 도전, 자유 연습 중 원하는 방식을 말씀해 주세요. 음성 종료라고 말하면 음성 주문을 끌 수 있습니다.');
-    }, 350);
+    setStatusText(props.locale === 'en' ? 'Voice control is on. Say a command.' : props.locale === 'ja' ? '音声操作が有効です。話しかけてください。' : props.locale === 'zh' ? '语音控制已开启，请说出指令。' : '음성 조작이 켜졌어요. 명령을 말해 주세요.');
   };
 
   return (
@@ -515,6 +514,21 @@ export default function VoiceAccessibility(props: Props) {
       >
         <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
         <span>{enabled ? (listening ? (props.locale === 'en' ? 'Listening · Stop' : props.locale === 'ja' ? '聞き取り中 · 終了' : props.locale === 'zh' ? '正在聆听 · 停止' : '듣는 중 · 종료') : (props.locale === 'en' ? 'Stop voice' : props.locale === 'ja' ? '音声終了' : props.locale === 'zh' ? '关闭语音' : '음성 종료')) : (props.locale === 'en' ? 'Voice order' : props.locale === 'ja' ? '音声注文' : props.locale === 'zh' ? '语音点餐' : '음성 주문')}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setAudioGuidance(value => !value);
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          speakingRef.current = false;
+          setStatusText(!audioGuidance
+            ? (props.locale === 'en' ? 'Voice guidance on.' : props.locale === 'ja' ? '音声案内をオンにしました。' : props.locale === 'zh' ? '语音提示已开启。' : '음성 안내를 켰어요.')
+            : (props.locale === 'en' ? 'Voice guidance off. Commands are still listening.' : props.locale === 'ja' ? '音声案内をオフにしました。音声操作は継続します。' : props.locale === 'zh' ? '语音提示已关闭，仍可继续语音操作。' : '음성 안내를 껐어요. 음성 명령은 계속 듣고 있어요.'));
+        }}
+        aria-pressed={audioGuidance}
+        className="fixed bottom-3 right-[9.5rem] z-40 rounded-full border border-sage/30 bg-white px-3 py-2.5 text-xs font-bold text-wood shadow-lg"
+      >
+        {audioGuidance ? '🔊 안내 켜짐' : '🔇 안내 꺼짐'}
       </button>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</div>
     </>
