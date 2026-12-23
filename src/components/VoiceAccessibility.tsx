@@ -57,7 +57,8 @@ interface Props {
 
 export default function VoiceAccessibility(props: Props) {
   const { snapshot, apiRef } = props;
-  const speechLocale = props.locale === 'en' ? 'en-US' : props.locale === 'ja' ? 'ja-JP' : props.locale === 'zh' ? 'zh-CN' : 'ko-KR';
+  const [voiceLanguage, setVoiceLanguage] = useState<Locale>('ko');
+  const speechLocale = voiceLanguage === 'en' ? 'en-US' : voiceLanguage === 'ja' ? 'ja-JP' : voiceLanguage === 'zh' ? 'zh-CN' : 'ko-KR';
   const [enabled, setEnabled] = useState(false);
   const [listening, setListening] = useState(false);
   const [statusText, setStatusText] = useState('');
@@ -72,9 +73,7 @@ export default function VoiceAccessibility(props: Props) {
   const commandRef = useRef<(text: string) => void>(() => {});
 
   // Voice output is intentionally disabled: the kiosk only listens and executes commands.
-  const speak = (message: string) => {
-    setStatusText(message);
-  };
+  const speak = (_message: string) => {}; // No spoken prompts or long feedback.
 
   const stop = () => {
     sessionRef.current = false;
@@ -297,20 +296,20 @@ export default function VoiceAccessibility(props: Props) {
     if (has('다시안내', '도움말', '다시설명')) { speak(props.locale === 'en' ? 'Say a command for the current screen.' : props.locale === 'ja' ? '現在の画面で使える指示を話してください。' : props.locale === 'zh' ? '请说出当前页面可用的指令。' : '현재 화면에서 사용할 명령을 말해 주세요.'); return; }
 
     if (snapshot.gameMode === 'HOME') {
-      if (has('튜토리얼', '초보자', '쉬운안내')) { props.onStartTutorial(); return; }
-      if (has('자유연습', '연습모드', '내맘대로')) { props.onStartPractice(); return; }
-      if (has('실전', '본게임', '도전')) {
+      if (has('튜토리얼', '초보자', '쉬운안내', '시작', '튜토리얼시작')) { props.onStartTutorial(); return; }
+      if (has('자유연습', '연습모드', '내맘대로', '자유', '연습')) { props.onStartPractice(); return; }
+      if (has('실전', '본게임', '도전', '게임', '시작하기')) {
         props.onSetDifficultyPopup(true);
         speak('실전 난이도를 골라 주세요. 이지 또는 하드라고 말씀해 주세요.');
         return;
       }
-      speak('튜토리얼, 실전 도전, 자유 연습 중 하나를 말씀해 주세요.');
+      setStatusText('튜토리얼 / 실전 / 자유 연습');
       return;
     }
 
     if (snapshot.showDifficultyPopup) {
-      if (has('이지', '쉬움', '쉬운')) { props.onSetDifficultyPopup(false); props.onStartRealGame('EASY'); }
-      else if (has('하드', '어려움', '어려운')) { props.onSetDifficultyPopup(false); props.onStartRealGame('HARD'); }
+      if (has('이지', '쉬움', '쉬운', '쉬운거', '쉬운모드')) { props.onSetDifficultyPopup(false); props.onStartRealGame('EASY'); }
+      else if (has('하드', '어려움', '어려운', '어려운거', '어려운모드')) { props.onSetDifficultyPopup(false); props.onStartRealGame('HARD'); }
       else speak('이지 또는 하드 중 하나를 말씀해 주세요.');
       return;
     }
@@ -370,8 +369,8 @@ export default function VoiceAccessibility(props: Props) {
     }
 
     if (snapshot.kioskStep === 1) {
-      if (has('매장', '먹고가', '매장에서')) props.onSelectDining('EAT_IN', fakeEvent);
-      else if (has('포장', '가져갈', '테이크아웃')) props.onSelectDining('TAKE_OUT', fakeEvent);
+      if (has('매장', '먹고가', '매장에서', '먹고갈게', '매장이요')) props.onSelectDining('EAT_IN', fakeEvent);
+      else if (has('포장', '가져갈', '테이크아웃', '포장이요', '가져갈게')) props.onSelectDining('TAKE_OUT', fakeEvent);
       else speak('매장에서 드시려면 매장, 가져가시려면 포장이라고 말씀해 주세요.');
       return;
     }
@@ -382,14 +381,14 @@ export default function VoiceAccessibility(props: Props) {
         else speak('장바구니에는 ' + snapshot.cart.map(item => item.menuItem.name + ' ' + item.quantity + '개').join(', ') + '가 담겨 있어요. 총 금액은 ' + snapshot.totalCartPrice.toLocaleString() + '원입니다.');
         return;
       }
-      if (has('결제', '주문완료', '다음단계')) {
+      if (has('결제', '주문완료', '다음단계', '주문끝', '계산', '다음')) {
         if (!snapshot.cart.length) speak('먼저 메뉴를 하나 이상 담아 주세요.');
         else props.onPaymentInitiate();
         return;
       }
 
       const quantityMatch = text.match(/([1-9])(?:잔|개)/);
-      let quantity = quantityMatch ? Math.min(9, Number(quantityMatch[1])) : has('두잔','두개') ? 2 : has('세잔','세개') ? 3 : 1;
+      let quantity = quantityMatch ? Math.min(9, Number(quantityMatch[1])) : has('두잔','두개','두개줘') ? 2 : has('세잔','세개','세개줘') ? 3 : has('네잔','네개') ? 4 : 1;
       const aliases: Record<string, string[]> = {
         americano: ['아메리카노'],
         caffelatte: ['카페라떼','카페라테'],
@@ -432,14 +431,14 @@ export default function VoiceAccessibility(props: Props) {
         speak('디저트 메뉴는 ' + MENU_ITEMS.filter(item => item.category === 'dessert').map(item => item.name).join(', ') + '입니다.');
         return;
       }
-      speak('메뉴 이름을 말씀해 주세요. 커피, 에이드와 티, 디저트라고 말하면 분류를 바꿀 수 있어요.');
+      setStatusText('메뉴 이름 또는 커피 / 에이드 / 디저트');
       return;
     }
 
     if (snapshot.kioskStep === 4) {
-      if (has('현금')) props.onPaymentMethod('CASH');
-      else if (has('카드','신용')) props.onPaymentMethod('CARD');
-      else if (has('포인트','바코드','큐알','qr')) props.onPaymentMethod('POINT');
+      if (has('현금', '현금으로')) props.onPaymentMethod('CASH');
+      else if (has('카드','신용','카드로')) props.onPaymentMethod('CARD');
+      else if (has('포인트','바코드','큐알','qr','포인트로')) props.onPaymentMethod('POINT');
       else speak('현금, 카드, 포인트 결제 중 하나를 말씀해 주세요.');
       return;
     }
@@ -492,16 +491,28 @@ export default function VoiceAccessibility(props: Props) {
 
   return (
     <>
+      <select
+        value={voiceLanguage}
+        onChange={(event) => setVoiceLanguage(event.target.value as Locale)}
+        disabled={enabled}
+        aria-label="음성 인식 언어"
+        className="fixed bottom-[4.35rem] right-3 z-40 rounded-full border border-sage/30 bg-white px-3 py-1.5 text-xs font-bold text-wood shadow"
+      >
+        <option value="ko">🎙 한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+      </select>
       <button
         type="button"
         onClick={toggle}
         aria-pressed={enabled}
-        aria-label={enabled ? tx(props.locale || 'ko', '음성 주문 모드 종료') : tx(props.locale || 'ko', '음성 주문 모드 시작. 한 번 활성화하면 이후 주문 과정을 말로 진행할 수 있습니다.')}
-        className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg transition-transform active:scale-95"
+        aria-label={enabled ? '음성 주문 끄기' : '음성 주문 켜기'}
+        className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage px-3.5 py-2.5 text-xs font-bold text-white shadow-lg"
         style={{ paddingBottom: 'calc(0.625rem + env(safe-area-inset-bottom))' }}
       >
-        <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '🔊') : '🎙️'}</span>
-        <span>{enabled ? (listening ? (props.locale === 'en' ? 'Listening · Stop' : props.locale === 'ja' ? '聞き取り中 · 終了' : props.locale === 'zh' ? '正在聆听 · 停止' : '듣는 중 · 종료') : (props.locale === 'en' ? 'Stop voice' : props.locale === 'ja' ? '音声終了' : props.locale === 'zh' ? '关闭语音' : '음성 종료')) : (props.locale === 'en' ? 'Voice order' : props.locale === 'ja' ? '音声注文' : props.locale === 'zh' ? '语音点餐' : '음성 주문')}</span>
+        <span aria-hidden="true">{enabled ? (listening ? '🎙️' : '…') : '🎙️'}</span>
+        <span>{enabled ? (listening ? '듣는 중 · 끄기' : '연결 중 · 끄기') : '음성 주문'}</span>
       </button>
       <div className="sr-only" aria-live="off">{statusText}</div>
     </>
