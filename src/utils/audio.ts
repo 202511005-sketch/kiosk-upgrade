@@ -3,7 +3,7 @@
  * Safe and fallback-proof (will work even if audio context is blocked by browser).
  */
 
-let isAudioMuted = false;
+let isAudioMuted = true;
 let sharedAudioContext: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
