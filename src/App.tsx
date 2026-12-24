@@ -67,7 +67,7 @@ export default function App() {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'CASH' | 'CARD' | 'POINT' | null>(null);
 
   // Audio Toggle
-  const [muted, setMuted] = useState<boolean>(true);
+  const [muted, setMuted] = useState<boolean>(false);
 
   // Kiosk State
   const [kioskStep, setKioskStep] = useState<KioskStep>(1); // 1: Dining, 2: Menu board, 3: Membership choice, 4: Payment selection, 5: Payment physical action
