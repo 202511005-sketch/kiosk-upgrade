@@ -72,8 +72,19 @@ export default function VoiceAccessibility(props: Props) {
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commandRef = useRef<(text: string) => void>(() => {});
 
-  // Voice output is intentionally disabled: the kiosk only listens and executes commands.
-  const speak = (_message: string) => {}; // No spoken prompts or long feedback.
+  // Speak short confirmations only; do not read long instructions aloud.
+  const speak = (message: string) => {
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+    const shortMessage = message.replace(/\s+/g, ' ').trim().slice(0, 42);
+    if (!shortMessage) return;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(shortMessage);
+    utterance.lang = speechLocale;
+    utterance.rate = 1.08;
+    utterance.volume = 0.85;
+    synth.speak(utterance);
+  };
 
   const stop = () => {
     sessionRef.current = false;
